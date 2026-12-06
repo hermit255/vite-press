@@ -33,8 +33,6 @@ export default defineConfig({
           text: 'ガイド',
           items: [
             { text: 'はじめに', link: '/guide/getting-started' },
-            { text: 'Markdown の例', link: '/guide/markdown-examples' },
-            { text: '用語の説明とリンクプレビュー', link: '/guide/hover-popup' }
           ]
         },
         {
@@ -43,11 +41,12 @@ export default defineConfig({
             { text: '概要', link: '/guide/sample' },
             { text: '変数で用語を統一する', link: '/guide/variables' },
             { text: '用語集（自動生成）', link: '/guide/glossary' },
+            { text: '用語の説明とリンクプレビュー', link: '/guide/hover-popup' },
             { text: 'include で表を共有する', link: '/guide/include' },
             { text: 'ソースコードを取り込む', link: '/guide/code-import' },
             { text: 'データから表を生成する', link: '/guide/data-loader' },
             { text: '文書情報を frontmatter で管理する', link: '/guide/frontmatter' },
-            { text: '記法の拡張', link: '/guide/markdown-extensions' }
+            { text: '記法の拡張', link: '/guide/markdown-extensions' },
           ]
         },
         {

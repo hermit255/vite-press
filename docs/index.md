@@ -10,8 +10,8 @@ hero:
       text: はじめに
       link: /guide/getting-started
     - theme: alt
-      text: Markdown の例
-      link: /guide/markdown-examples
+      text: 運用サンプル集
+      link: /guide/sample
 
 features:
   - title: ホストを汚さない
