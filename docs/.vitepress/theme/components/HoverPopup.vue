@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 本文（.vp-doc）の上にホバー・フォーカスしたとき、ポップアップを 1 つだけ表示する。
- *   - 用語（.term[data-term]）    → 表示中のページのスコープの用語辞書の表記・読み・説明・関係
+ *   - 用語（.term[data-term]）    → 表示中のページのスコープの用語辞書の表記・読み・説明・関係（分類・原語があれば添える）
  *   - サイト内リンク（a[href]）   → リンク先ページ（#見出し付きならその節）のタイトルと冒頭文
  * イベントは document でまとめて受けるので、ページごとの準備は要らない。
  */
@@ -17,6 +17,8 @@ type Content =
       label: string
       reading: string
       description: string
+      category?: string
+      original?: string
       relations: ReturnType<typeof relationsOf>
     }
   | { kind: 'link'; page: string; section?: string; excerpt: string }
@@ -38,6 +40,11 @@ let target: HTMLElement | null = null
 let showTimer: number | undefined
 let hideTimer: number | undefined
 
+/** 読みは漢字を含む表記のときだけ出す（カタカナ語の読みは表記の繰り返しになるため） */
+function hasKanji(s: string) {
+  return /\p{Script=Han}/u.test(s)
+}
+
 function findTarget(el: EventTarget | null): HTMLElement | null {
   if (!(el instanceof Element)) return null
   const found = el.closest<HTMLElement>('.vp-doc .term[data-term], .vp-doc a[href]')
@@ -55,6 +62,8 @@ function resolve(el: HTMLElement): Content | null {
           label: term.label,
           reading: term.reading,
           description: term.description,
+          category: term.category,
+          original: term.original,
           relations: relationsOf(term, dict)
         }
       : null
@@ -191,8 +200,10 @@ watch(() => route.path, hide)
   >
     <template v-if="content.kind === 'term'">
       <p class="title">
-        {{ content.label }}<span v-if="content.reading" class="reading">（{{ content.reading }}）</span>
+        <span v-if="content.category" class="category">{{ content.category }}</span>
+        {{ content.label }}<span v-if="content.reading && hasKanji(content.label)" class="reading">（{{ content.reading }}）</span>
       </p>
+      <p v-if="content.original" class="original">{{ content.original }}</p>
       <p v-if="content.description" class="body">{{ content.description }}</p>
       <dl v-if="content.relations.length" class="relations">
         <template v-for="rel in content.relations" :key="rel.key">
@@ -236,6 +247,23 @@ watch(() => route.path, hide)
 .title {
   margin: 0;
   font-weight: 600;
+}
+.category {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--vp-c-default-soft);
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: 1px;
+  color: var(--vp-c-text-2);
+}
+.original {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--vp-c-text-3);
 }
 .reading,
 .sep {

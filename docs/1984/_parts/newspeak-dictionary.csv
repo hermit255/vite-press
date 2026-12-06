@@ -1,0 +1,29 @@
+newspeak,oldspeak,vocab,meaning
+good,good,A,「よい」。基本の形容詞。これ 1 語から強弱・否定のすべてを作る
+ungood,bad,A,「よくない」。bad という語はもう要らない
+plusgood,very good / excellent,A,「もっとよい」。excellent も fine も要らない
+doubleplusgood,splendid / superb,A,「二倍もっとよい」。最上級はこれ 1 つで足りる
+doubleplusungood,terrible / dreadful,A,「二倍もっとよくない」
+uncold,warm,A,「寒くない」。反対語は un- を付ければ作れる
+speedful,fast / rapid,A,名詞に -ful を付ければ形容詞になる
+speedwise,quickly,A,-wise を付ければ副詞になる
+goodthink,orthodoxy,B,正統な考え方。動詞なら goodthinking
+crimethink,thoughtcrime,B,思考犯罪。自由・平等・民主主義などはすべてこの 1 語に吸収された
+oldthink,objectivity / rationalism,B,革命前の考え方。客観性や合理主義のような概念をまとめて指す
+bellyfeel,blind enthusiastic acceptance,B,腹で感じる、盲目的で熱狂的な受け入れ
+doublethink,—,B,二重思考
+crimestop,—,B,犯罪中止。危険な考えの手前で考えるのをやめる能力
+duckspeak,—,B,アヒルのように喉から話すこと。敵には悪口、党員には褒め言葉
+blackwhite,—,B,党が命じれば黒を白と言い、信じ、そうでなかったことを忘れる能力
+ownlife,individualism,B,個人主義・ひとりを好むこと
+facecrime,—,B,顔罪。不適切な表情（不信の色など）を浮かべること
+unperson,—,B,存在しない人。蒸発させられ、記録から消された人
+thinkpol,Thought Police,B,思考警察
+joycamp,forced-labour camp,B,強制労働収容所
+prolefeed,—,B,プロール向けにあてがわれる低俗な娯楽やニュース
+Minitrue,Ministry of Truth,B,真理省。省の名前もすべて短く縮める
+Miniluv,Ministry of Love,B,愛情省
+Ingsoc,English Socialism,B,党の思想
+dayorder,order of the day,B,日々の命令
+malreported,reported incorrectly,B,誤って報道された（＝今の党の主張と合わない）
+rectify,—,B,訂正する。真理省では「過去を書き換える」ことの婉曲表現
