@@ -44,7 +44,7 @@ docs/
 │   └── theme/
 │       ├── index.ts          # $terms の登録、文書情報・ポップアップの差し込み
 │       └── components/       # DocStatus.vue / HoverPopup.vue
-└── techniques/
+└── guide/
     ├── _parts/               # 部品置き場（ページとしては公開しない）
     │   ├── db/*.md           # テーブル定義の部品
     │   ├── code/             # 取り込み元のソースコード

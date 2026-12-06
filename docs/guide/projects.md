@@ -9,12 +9,12 @@ menu: { group: はじめに, order: 1, text: プロジェクトとサイドバ�
 | ファイル | URL |
 | --- | --- |
 | `docs/index.md` | `/` |
-| `docs/techniques/index.md` | `/techniques/` |
-| `docs/techniques/variables.md` | `/techniques/variables` |
+| `docs/guide/index.md` | `/guide/` |
+| `docs/guide/variables.md` | `/guide/variables` |
 
 ## プロジェクト
 
-`docs/` 直下の、`_project/` を持つディレクトリが 1 つのプロジェクトです（このページは `docs/techniques/`）。
+`docs/` 直下の、`_project/` を持つディレクトリが 1 つのプロジェクトです（このガイドは `docs/guide/`）。
 プロジェクトごとの設定は `_project/` に閉じ込めてあり、プロジェクトを足すときに `docs/.vitepress/` の設定を編集する必要はありません。
 
 ```
@@ -26,12 +26,12 @@ docs/<プロジェクト>/
 └── *.md
 ```
 
-```ts [techniques/_project/project.ts]
+```ts [guide/_project/project.ts]
 export default {
-  title: 'VitePress 活用',         // ナビとトップページの一覧に出る名前
-  description: 'VitePress を使ったドキュメント運用の機能と、その実例',
-  order: 4,                         // ナビ・一覧の並び順
-  groups: ['はじめに', '運用サンプル集', '実例：ドキュメント一式'] // サイドバーのグループの並び順
+  title: 'ガイド',                 // ナビとトップページの一覧に出る名前
+  description: 'テンプレートの使い方・進め方と、VitePress を使ったドキュメント運用の機能',
+  order: 1,                         // ナビ・一覧の並び順
+  groups: ['ガイド', 'はじめに', '運用サンプル集', '実例：ドキュメント一式'] // サイドバーのグループの並び順
 } satisfies ProjectConfig
 ```
 

@@ -64,19 +64,18 @@ docs/
 │   ├── plugins/            # markdown-it プラグイン（用語の置換・用語ツールチップ）
 │   └── theme/              # カスタムテーマ（Mermaid・文書情報の表示・ホバーポップアップ・プロジェクト一覧など）
 ├── index.md                # トップページ（プロジェクトの一覧は自動生成）
-├── guide/                  # プロジェクト：テンプレートの使い方・進め方・記述ルール
-│   └── _project/           # このプロジェクトの設定（ページとしては公開しない）
-│       ├── project.ts      # 名前・説明・並び順・サイドバーのグループ順
-│       └── terms.ts        # 用語（guide スコープ）
+├── guide/                  # プロジェクト：テンプレートの使い方・進め方と、VitePress 活用例（変数・include・データローダーなど）
+│   ├── _project/           # このプロジェクトの設定（ページとしては公開しない）
+│   │   ├── project.ts      # 名前・説明・並び順・サイドバーのグループ順
+│   │   └── terms.ts        # 用語（guide スコープ）
+│   └── _parts/             # include / コード取り込み用の部品（ページとしては公開しない）
 ├── templates/              # プロジェクト：白紙のテンプレート
-├── sample/                 # プロジェクト：記入例（TaskBoard）
-└── techniques/             # プロジェクト：VitePress 活用例（変数・include・データローダーなど）
-    └── _parts/             # include / コード取り込み用の部品（ページとしては公開しない）
+└── sample/                 # プロジェクト：記入例（TaskBoard）
 ```
 
 図は ```` ```mermaid ```` のコードブロックで書けます。
 
-`docs/techniques/` には、用語の変数化や `@include` による DB 定義の共有など、VitePress の機能を使ったドキュメント運用の例をまとめています。開発サーバーで http://localhost:5173/techniques/ を開いてください。
+`docs/guide/` には、テンプレートの使い方に加えて、用語の変数化や `@include` による DB 定義の共有など、VitePress の機能を使ったドキュメント運用の例をまとめています。開発サーバーで http://localhost:5173/guide/ を開いてください。
 
 ## プロジェクトを追加する
 
@@ -104,7 +103,7 @@ docs/<プロジェクト>/
 - 開発サーバーの起動中にプロジェクトを足したり `_project/` や `menu` を変えたりすると、自動で再起動して反映されます。
 - `_project/*.ts` は Node が型注釈を取り除いてそのまま読み込むので、`enum` などの型注釈を取り除くだけでは動かない構文は使えません（型の import は `import type` で書きます）。
 
-詳しくは http://localhost:5173/techniques/projects を参照してください。
+詳しくは http://localhost:5173/guide/projects を参照してください。
 
 ## デプロイ（GitHub Pages）
 

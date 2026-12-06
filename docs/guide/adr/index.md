@@ -17,7 +17,7 @@ const statusBadge = {
 # ADR 一覧
 
 アーキテクチャ上の決定記録（Architecture Decision Record）の一覧です。
-この表は `techniques/adr/*.md` の frontmatter から**自動生成**しています。ADR を 1 ファイル追加すれば、この一覧にも自動で載ります。
+この表は `guide/adr/*.md` の frontmatter から**自動生成**しています。ADR を 1 ファイル追加すれば、この一覧にも自動で載ります。
 
 <table>
   <thead>

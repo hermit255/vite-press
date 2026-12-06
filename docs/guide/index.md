@@ -36,7 +36,7 @@ menu: { group: ガイド, order: 1 }
    cp -r docs/templates docs/myapp
    ```
 
-2. コピーした `docs/myapp/_project/project.ts` の `title` などを書き換えます。ナビとサイドバーは自動で作られます（[プロジェクトとサイドバー](../techniques/projects)）。
+2. コピーした `docs/myapp/_project/project.ts` の `title` などを書き換えます。ナビとサイドバーは自動で作られます（[プロジェクトとサイドバー](./projects)）。
 3. [進め方](./workflow#新規構築) に沿って、要件定義書から順に記入します。記入例は [サンプル](../sample/) を参照してください。
 
 ### 既存のアプリを改修する
@@ -54,12 +54,11 @@ menu: { group: ガイド, order: 1 }
 
 ```
 docs/
-├── guide/            # このガイド
+├── guide/            # このガイドと、VitePress の機能を使った運用例（変数・include など）
 ├── templates/        # 白紙のテンプレート（直接は編集しない）
 ├── sample/           # 記入例：TaskBoard
 │   ├── changes/      # 改修設計書
 │   └── adr/          # 設計判断記録
-├── techniques/       # VitePress の機能を使った運用例（変数・include など）
 └── myapp/            # 実際のプロジェクトの設計書を置く場所（任意。_project/ を持つディレクトリがプロジェクトになる）
 ```
 

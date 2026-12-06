@@ -5,4 +5,4 @@
 <!--@include: ./_parts/db/members.md{3,}-->
 
 <!-- docs/ を起点にした絶対パス（@ はソースディレクトリ） -->
-<!--@include: @/techniques/_parts/db/members.md#columns-->
+<!--@include: @/guide/_parts/db/members.md#columns-->

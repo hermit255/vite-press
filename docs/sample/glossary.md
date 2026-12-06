@@ -40,7 +40,7 @@ const groups = scopes.map((scope) => ({
 
 # 用語集
 
-このページの表は、[変数で用語を統一する](../techniques/variables)で使っている用語辞書 `docs/.vitepress/terms/` から**自動生成**しています。
+このページの表は、[変数で用語を統一する](../guide/variables)で使っている用語辞書 `docs/.vitepress/terms/` から**自動生成**しています。
 辞書に用語を足せば、このページにも自動で行が増えます。
 
 このページで使っているスコープ：<code v-for="s in scopes" :key="s" class="term-scope">{{ s }}</code>（後のスコープほど優先）

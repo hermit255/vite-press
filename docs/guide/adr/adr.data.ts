@@ -11,9 +11,9 @@ export interface Adr {
 declare const data: Adr[]
 export { data }
 
-// techniques/adr/ 配下の Markdown の frontmatter を集めて、一覧用のデータにする。
+// guide/adr/ 配下の Markdown の frontmatter を集めて、一覧用のデータにする。
 // パターンはソースディレクトリ（docs/）からの相対パス。
-export default createContentLoader('techniques/adr/*.md', {
+export default createContentLoader('guide/adr/*.md', {
   transform(pages): Adr[] {
     return pages
       .filter((page) => page.frontmatter.adr) // 一覧ページ自身（index.md）を除く
