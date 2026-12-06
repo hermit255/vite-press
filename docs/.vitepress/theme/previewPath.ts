@@ -1,6 +1,6 @@
 /**
  * ページの URL を、リンクプレビューの辞書のキーになる形にそろえる。
- * 例：'/guide/sample.html' → '/guide/sample'、'/guide/index.html' → '/guide/'
+ * 例：'/guide/workflow.html' → '/guide/workflow'、'/guide/index.html' → '/guide/'
  * （ビルド時のデータローダーと、ブラウザ側のポップアップの両方で使う）
  */
 export function normalizePagePath(path: string): string {

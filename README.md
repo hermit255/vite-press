@@ -1,6 +1,9 @@
-# vite-press
+# Web App Docs Kit
 
-[VitePress](https://vitepress.dev/) で作るドキュメントサイトです。Node.js はコンテナ内だけで動かすので、ホストに必要なのは Docker だけです。
+Web アプリケーションの構築・改修のための設計書テンプレートと記入例を、[VitePress](https://vitepress.dev/) のサイトとしてまとめたものです。Node.js はコンテナ内だけで動かすので、ホストに必要なのは Docker だけです。
+
+- 公開サイト：https://hermit255.github.io/vite-press/
+- 収録内容：要件定義・機能・画面・API・DB・テスト・改修設計・ADR の 8 種類のテンプレートと、架空のタスク管理アプリ「TaskBoard」の記入例
 
 ## 用語
 
@@ -55,21 +58,25 @@ docker compose run --rm docs npm add -D <package>
 ```
 docs/
 ├── .vitepress/             # サイト全体（グローバル）の設定
-│   ├── config.mts          # サイト設定。ナビ・サイドバーはプロジェクトの走査結果から作る
+│   ├── config.mts          # サイト設定。ナビ・サイドバーはプロジェクトの走査結果から作る。mermaid コードブロックの変換も行う
 │   ├── projects/           # プロジェクトの走査（ナビ・サイドバー・用語スコープの組み立て）
 │   ├── terms/              # グローバルの用語辞書と、用語スコープの統合の仕組み
 │   ├── plugins/            # markdown-it プラグイン（用語の置換・用語ツールチップ）
-│   └── theme/              # カスタムテーマ（文書情報の表示・ホバーポップアップ・プロジェクト一覧など）
+│   └── theme/              # カスタムテーマ（Mermaid・文書情報の表示・ホバーポップアップ・プロジェクト一覧など）
 ├── index.md                # トップページ（プロジェクトの一覧は自動生成）
-└── guide/                  # プロジェクト：ガイド・運用サンプル集
-    ├── _project/           # このプロジェクトの設定（ページとしては公開しない）
-    │   ├── project.ts      # 名前・説明・並び順・サイドバーのグループ順
-    │   └── terms.ts        # このプロジェクトの用語（guide スコープ）
-    ├── _parts/             # include / コード取り込み用の部品（ページとしては公開しない）
-    └── index.md            # プロジェクトのトップ
+├── guide/                  # プロジェクト：テンプレートの使い方・進め方・記述ルール
+│   └── _project/           # このプロジェクトの設定（ページとしては公開しない）
+│       ├── project.ts      # 名前・説明・並び順・サイドバーのグループ順
+│       └── terms.ts        # 用語（guide スコープ）
+├── templates/              # プロジェクト：白紙のテンプレート
+├── sample/                 # プロジェクト：記入例（TaskBoard）
+└── techniques/             # プロジェクト：VitePress 活用例（変数・include・データローダーなど）
+    └── _parts/             # include / コード取り込み用の部品（ページとしては公開しない）
 ```
 
-`docs/guide/` には、用語の変数化や `@include` による DB 定義の共有など、VitePress の機能を使ったドキュメント運用の例をまとめています。開発サーバーで http://localhost:5173/guide/ を開いてください。
+図は ```` ```mermaid ```` のコードブロックで書けます。
+
+`docs/techniques/` には、用語の変数化や `@include` による DB 定義の共有など、VitePress の機能を使ったドキュメント運用の例をまとめています。開発サーバーで http://localhost:5173/techniques/ を開いてください。
 
 ## プロジェクトを追加する
 
@@ -97,7 +104,7 @@ docs/<プロジェクト>/
 - 開発サーバーの起動中にプロジェクトを足したり `_project/` や `menu` を変えたりすると、自動で再起動して反映されます。
 - `_project/*.ts` は Node が型注釈を取り除いてそのまま読み込むので、`enum` などの型注釈を取り除くだけでは動かない構文は使えません（型の import は `import type` で書きます）。
 
-詳しくは http://localhost:5173/guide/ の「プロジェクト」「サイドバー」を参照してください。
+詳しくは http://localhost:5173/techniques/projects を参照してください。
 
 ## デプロイ（GitHub Pages）
 

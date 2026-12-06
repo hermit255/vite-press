@@ -6,7 +6,7 @@
 // - Markdown からは {{ $terms.product }} のように参照する
 // - 用語はグループで階層にまとめられる。{{ $terms.plan.express }} のようにドットでたどる
 // - 本文中の用語の自動検出（ホバーで説明）も、そのページのスコープの用語だけが対象になる
-// - 用語集ページ（/guide/glossary, /sample/glossary）もここから自動生成される
+// - 用語集ページ（/techniques/glossary, /sample/glossary）もここから自動生成される
 //
 // スコープは 2 種類ある。
 //   - グローバルのスコープ：このディレクトリのファイル（global.ts など）。globalTermSets に登録する

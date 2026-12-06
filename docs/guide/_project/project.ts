@@ -7,8 +7,8 @@ import type { ProjectConfig } from '../../.vitepress/projects/types'
 
 export default {
   title: 'ガイド',
-  description: 'VitePress を使ったドキュメント運用の機能と、その実例',
+  description: 'テンプレートの使い方・進め方・記述ルール',
   order: 1,
   // サイドバーのグループの並び順
-  groups: ['ガイド', '運用サンプル集', '実例：ドキュメント一式']
+  groups: ['ガイド']
 } satisfies ProjectConfig

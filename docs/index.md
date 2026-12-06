@@ -2,17 +2,36 @@
 layout: home
 
 hero:
-  name: VitePress Docs
-  text: ドキュメントサイト
-  tagline: Markdown で書いて、docker compose だけで動かす
+  name: Web App Docs Kit
+  text: 構築・改修のための設計書テンプレート
+  tagline: 要件から DB・API・テスト・改修まで、そのまま使えるひな型と記入例
+  actions:
+    - theme: brand
+      text: はじめに
+      link: /guide/
+    - theme: alt
+      text: テンプレート一覧
+      link: /templates/
+    - theme: alt
+      text: サンプルを見る
+      link: /sample/
 
 features:
-  - title: ホストを汚さない
-    details: Node.js はコンテナ内だけで動きます。
-  - title: ホットリロード
-    details: docs/ 配下の Markdown を編集すると即座に反映されます。
-  - title: 自動デプロイ
-    details: main に push すると GitHub Pages に公開されます。
+  - icon: 📝
+    title: テンプレート
+    details: 要件定義・機能・画面・API・DB・テスト・改修設計・ADR の 8 種類。コピーして記入するだけで始められます。
+    link: /templates/
+    linkText: 一覧へ
+  - icon: 🗂️
+    title: 記入済みサンプル
+    details: 小さなタスク管理アプリ「TaskBoard」を題材に、すべてのテンプレートを記入した例を収録しています。
+    link: /sample/
+    linkText: サンプルへ
+  - icon: 🔁
+    title: 改修にも対応
+    details: 影響範囲のチェックリストと移行・ロールバック手順を含む改修設計書で、既存システムの変更を安全に進められます。
+    link: /sample/changes/cr-001-task-tags
+    linkText: 改修の記入例
 ---
 
 <!-- 一覧は docs/*/_project/project.ts から自動で作られる。プロジェクトを足してもこのページは編集しなくてよい -->

@@ -10,7 +10,7 @@ history:
 
 # DB 定義書
 
-{{ $terms.product }} で使うテーブルの定義です。各テーブルの定義は `guide/_parts/db/` の部品を `@include` で取り込んでいます。
+{{ $terms.product }} で使うテーブルの定義です。各テーブルの定義は `techniques/_parts/db/` の部品を `@include` で取り込んでいます。
 
 ::: info このページの作り
 テーブル定義を直接ここに書かず、部品を取り込んでいるだけです。同じ部品は[設計書：{{ $terms.order }}機能](./design-order)からも引用されています。
