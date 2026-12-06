@@ -1,0 +1,56 @@
+# vite-press
+
+[VitePress](https://vitepress.dev/) で作るドキュメントサイトです。Node.js はコンテナ内だけで動かすので、ホストに必要なのは Docker だけです。
+
+## セットアップ
+
+```bash
+cp .env.example .env              # 必要に応じて UID / GID / DOCS_PORT を編集する
+docker compose build
+docker compose run --rm docs npm ci
+```
+
+## 開発サーバー
+
+```bash
+docker compose up -d
+docker compose logs -f docs
+```
+
+ブラウザで http://localhost:5173 を開きます。`docs/` 配下の Markdown を編集すると自動で反映されます。
+
+停止するとき：
+
+```bash
+docker compose down
+```
+
+## ビルドとプレビュー
+
+```bash
+docker compose run --rm docs npm run docs:build                                  # docs/.vitepress/dist に出力
+docker compose run --rm -p 4173:4173 docs npm run docs:preview -- --host 0.0.0.0  # http://localhost:4173
+```
+
+## パッケージの追加
+
+```bash
+docker compose run --rm docs npm add -D <package>
+```
+
+## ディレクトリ構成
+
+```
+docs/
+├── .vitepress/config.mts   # サイト設定（ナビ・サイドバーなど）
+├── index.md                # トップページ
+└── guide/                  # ガイドページ
+```
+
+## デプロイ（GitHub Pages）
+
+`main` に push すると、`.github/workflows/deploy.yml` がサイトをビルドして GitHub Pages に公開します。
+
+最初の一度だけ、GitHub の **Settings → Pages → Build and deployment → Source** を **GitHub Actions** に設定してください。
+
+公開先の URL（`/<リポジトリ名>/`）は CI で自動的に判定し、`VITEPRESS_BASE` として `base` に渡します。

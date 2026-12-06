@@ -1,0 +1,56 @@
+name: Deploy VitePress to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # lastUpdated のために全履歴を取得
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      # ローカルと同じ Dockerfile のイメージでビルドする
+      - name: Build docs image
+        run: docker build -t docs-builder .
+
+      - name: Build site
+        run: |
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -e VITEPRESS_BASE="${{ steps.pages.outputs.base_path }}/" \
+            -v "$PWD":/app -w /app \
+            docs-builder \
+            sh -c "git config --global --add safe.directory /app && npm ci && npm run docs:build"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/.vitepress/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
