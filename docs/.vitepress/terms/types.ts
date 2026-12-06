@@ -7,7 +7,38 @@ export interface Term {
   description: string
   /** 使わない表記（言い換え前の揺れ） */
   avoid?: string[]
+
+  // ---- 用語どうしの関係（キーの階層とは独立。相手は用語に登録されていなくてもよい） ----
+  /** 上位語：この用語を一種として含む、より広い概念（犬 → 動物） */
+  broader?: TermRef[]
+  /** 下位語：この用語の一種である、より狭い概念（動物 → 犬、猫） */
+  narrower?: TermRef[]
+  /** 部分：この用語を構成する部分（注文 → 注文明細） */
+  parts?: TermRef[]
+  /** 実例：この概念に当てはまる個別のもの（倉庫 → 東京倉庫） */
+  instances?: TermRef[]
+  /** 類義語：意味が近い語（言い換えに使ってよいもの。使わない表記は avoid に書く） */
+  synonyms?: TermRef[]
+  /** 対義語：意味が対になる語（出荷 ↔ 入荷） */
+  antonyms?: TermRef[]
 }
+
+/**
+ * 関係の相手。
+ *   '入荷'                  … 用語に登録していない語（表記をそのまま書く）
+ *   { term: 'plan.express' } … 登録済みの用語（ドット区切りのキー）。表記は辞書から引く
+ */
+export type TermRef = string | { term: string }
+
+/** 関係を表すプロパティ名（用語集では avoid も「使わない表記」として関係の 1 つに並べる） */
+export type RelationKey =
+  | 'broader'
+  | 'narrower'
+  | 'parts'
+  | 'instances'
+  | 'synonyms'
+  | 'antonyms'
+  | 'avoid'
 
 /** スコープ名つきの用語（統合後の辞書の要素） */
 export interface ScopedTerm extends Term {

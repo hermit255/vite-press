@@ -2,7 +2,6 @@
 .term-avoid {
   color: var(--vp-c-text-3);
   text-decoration: line-through;
-  margin-right: 0.5em;
 }
 .term-scope {
   margin-right: 0.5em;
@@ -10,6 +9,17 @@
 /* 用語集で、後のスコープに上書きされている用語・空のスコープの表示 */
 .term-overridden {
   color: var(--vp-c-text-3);
+}
+/* 用語集の「関係」列：上位語・下位語などの種類を小さなラベルで示す */
+.term-relation-type {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: 0.4em;
+  padding: 0 0.4em;
+  border-radius: 4px;
+  font-size: 0.8em;
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-default-soft);
 }
 .term-note,
 .term-empty {

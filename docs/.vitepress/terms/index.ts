@@ -12,11 +12,11 @@
 //   1. このディレクトリに <scope>.ts を作り、termSets に登録する
 //   2. scopeRules に「どのパス配下で、どのスコープを使うか」を足す
 
-import type { LabelTree, ScopedTerm, Term, TermSet } from './types'
+import type { LabelTree, RelationKey, ScopedTerm, Term, TermRef, TermSet } from './types'
 import global from './global'
 import guide from './guide'
 
-export type { Term, ScopedTerm, TermSet, LabelTree } from './types'
+export type { Term, ScopedTerm, TermSet, LabelTree, TermRef, RelationKey } from './types'
 
 /** スコープ名 → 用語辞書 */
 export const termSets = {
@@ -171,6 +171,48 @@ export function labelTreeOf(dict: Record<string, ScopedTerm>): LabelTree {
 /** ページで使う ドット区切りのキー → 正式表記 の辞書 */
 export function labelsFor(relativePath?: string): Record<string, string> {
   return labelsOf(termsFor(relativePath))
+}
+
+/** 用語どうしの関係の種類（用語集に表示する順） */
+export const relationTypes: { key: RelationKey; label: string }[] = [
+  { key: 'broader', label: '上位語' },
+  { key: 'narrower', label: '下位語' },
+  { key: 'parts', label: '部分' },
+  { key: 'instances', label: '実例' },
+  { key: 'synonyms', label: '類義語' },
+  { key: 'antonyms', label: '対義語' },
+  { key: 'avoid', label: '使わない表記' }
+]
+
+/** 関係の相手を解決したもの。key があれば辞書に登録された用語 */
+export interface ResolvedRef {
+  label: string
+  key?: string
+}
+
+/**
+ * 関係の相手を、ページの辞書（termsFor の結果）で表記に解決する。
+ * { term: 'キー' } が辞書にないときは、キーをそのまま表記にして警告する。
+ */
+export function resolveRef(ref: TermRef, dict: Record<string, ScopedTerm>): ResolvedRef {
+  if (typeof ref === 'string') return { label: ref }
+  const term = dict[ref.term]
+  if (!term) {
+    console.warn(`[terms] 関係の参照先の用語がありません: ${ref.term}`)
+    return { label: ref.term }
+  }
+  return { label: term.label, key: ref.term }
+}
+
+/** 用語の関係を、種類ごとに解決して並べる（値のない種類は含めない） */
+export function relationsOf(term: Term, dict: Record<string, ScopedTerm>) {
+  return relationTypes
+    .filter(({ key }) => term[key]?.length)
+    .map(({ key, label }) => ({
+      key,
+      label,
+      refs: term[key]!.map((ref) => resolveRef(ref, dict))
+    }))
 }
 
 /** ページで使う キー → 正式表記 の入れ子の辞書（$terms として公開する） */
