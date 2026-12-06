@@ -34,6 +34,15 @@ export default defineConfigWithTheme<ThemeConfig>({
   },
   markdown: {
     config(md) {
+      // ```mermaid のコードブロックを <Mermaid> コンポーネント（theme/components/Mermaid.vue）に置き換える
+      const fence = md.renderer.rules.fence!
+      md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+        const token = tokens[idx]
+        if (token.info.trim() === 'mermaid') {
+          return `<Mermaid code="${encodeURIComponent(token.content)}" />`
+        }
+        return fence(tokens, idx, options, env, self)
+      }
       // {{ $terms.xxx }} を用語の正式表記に置き換える（辞書はページのパスで決まるスコープから作る）
       termsPlugin(md, labelsFor)
       // 本文中の用語を自動検出して、ホバーで説明を出せるようにする

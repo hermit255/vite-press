@@ -5,6 +5,7 @@ import { labelTreeFor, registerTerms } from '../terms'
 import type { ThemeConfig } from '../projects/types'
 import DocStatus from './components/DocStatus.vue'
 import HoverPopup from './components/HoverPopup.vue'
+import Mermaid from './components/Mermaid.vue'
 import ProjectList from './components/ProjectList.vue'
 import './custom.css'
 import './numbering.css'
@@ -26,6 +27,10 @@ export default {
 
     // トップページで、走査したプロジェクトの一覧を出す
     app.component('ProjectList', ProjectList)
+
+    // ```mermaid のコードブロックは config.mts で <Mermaid> に置き換えている
+    app.component('Mermaid', Mermaid)
+
 
     // Vue テンプレート（HTML ブロックやコンポーネント内）からも $terms で用語を参照できるようにする。
     // 中身は表示中のページのスコープで決まるので、ページを移動するたびに切り替わる。

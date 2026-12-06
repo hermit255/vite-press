@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "gray-matter": "^4.0.3",
+    "mermaid": "^11.17.2",
     "vitepress": "^1.6.4"
   },
   "allowScripts": {
