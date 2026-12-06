@@ -1,5 +1,5 @@
 # 開発用イメージ（VitePress）
-FROM node:22-slim
+FROM node:26-slim
 
 # lastUpdated 機能が git を使う
 RUN apt-get update \
