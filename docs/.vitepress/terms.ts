@@ -2,7 +2,7 @@
 //
 // Markdown からは {{ $t.product }} のように参照する。
 // ここの label を変えるだけで、全ページの表記が一括で変わる。
-// 用語集ページ（/sample/glossary）もこのファイルから自動生成される。
+// 用語集ページ（/guide/glossary）もこのファイルから自動生成される。
 
 export interface Term {
   /** 正式な表記 */

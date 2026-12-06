@@ -37,7 +37,7 @@ docs/
 │   └── theme/
 │       ├── index.ts          # $t の登録、文書情報の自動差し込み
 │       └── components/DocStatus.vue
-└── sample/
+└── guide/
     ├── _parts/               # 部品置き場（ページとしては公開しない）
     │   ├── db/*.md           # テーブル定義の部品
     │   ├── code/             # 取り込み元のソースコード

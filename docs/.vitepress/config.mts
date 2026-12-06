@@ -21,7 +21,7 @@ export default defineConfig({
     nav: [
       { text: 'ホーム', link: '/' },
       { text: 'ガイド', link: '/guide/getting-started' },
-      { text: '運用サンプル', link: '/sample/' }
+      { text: '運用サンプル', link: '/guide/sample' }
     ],
     sidebar: {
       '/guide/': [
@@ -31,28 +31,26 @@ export default defineConfig({
             { text: 'はじめに', link: '/guide/getting-started' },
             { text: 'Markdown の例', link: '/guide/markdown-examples' }
           ]
-        }
-      ],
-      '/sample/': [
+        },
         {
           text: '運用サンプル集',
           items: [
-            { text: '概要', link: '/sample/' },
-            { text: '変数で用語を統一する', link: '/sample/variables' },
-            { text: '用語集（自動生成）', link: '/sample/glossary' },
-            { text: 'include で表を共有する', link: '/sample/include' },
-            { text: 'ソースコードを取り込む', link: '/sample/code-import' },
-            { text: 'データから表を生成する', link: '/sample/data-loader' },
-            { text: '文書情報を frontmatter で管理する', link: '/sample/frontmatter' },
-            { text: '記法の拡張', link: '/sample/markdown-extensions' }
+            { text: '概要', link: '/guide/sample' },
+            { text: '変数で用語を統一する', link: '/guide/variables' },
+            { text: '用語集（自動生成）', link: '/guide/glossary' },
+            { text: 'include で表を共有する', link: '/guide/include' },
+            { text: 'ソースコードを取り込む', link: '/guide/code-import' },
+            { text: 'データから表を生成する', link: '/guide/data-loader' },
+            { text: '文書情報を frontmatter で管理する', link: '/guide/frontmatter' },
+            { text: '記法の拡張', link: '/guide/markdown-extensions' }
           ]
         },
         {
           text: '実例：ドキュメント一式',
           items: [
-            { text: 'DB 定義書', link: '/sample/db' },
-            { text: '設計書：注文機能', link: '/sample/design-order' },
-            { text: 'ADR 一覧', link: '/sample/adr/' }
+            { text: 'DB 定義書', link: '/guide/db' },
+            { text: '設計書：注文機能', link: '/guide/design-order' },
+            { text: 'ADR 一覧', link: '/guide/adr/' }
           ]
         }
       ]
