@@ -74,7 +74,7 @@ const groups = scopes.map((scope) => ({
             <span class="term-relation-type">{{ rel.label }}</span>
             <template v-for="(ref, i) in rel.refs" :key="i">
               <template v-if="i > 0">、</template>
-              <a v-if="ref.key" :href="`#term-${ref.key}`">{{ ref.label }}</a>
+              <span v-if="ref.key" class="term" :data-term="ref.key" tabindex="0">{{ ref.label }}</span>
               <span v-else :class="{ 'term-avoid': rel.key === 'avoid' }">{{ ref.label }}</span>
             </template>
           </div>
@@ -108,7 +108,7 @@ order: {
 ```
 
 - 関係の相手は、**用語に登録していない語**（`'注文明細'` のような文字列）でも、**登録済みの用語**（`{ term: 'shipment' }` のようにキーで指定）でもかまいません。
-- キーで指定した相手は、このページで使われている辞書から表記を引き、その用語の行へのリンクになります。辞書にないキーを指定すると、ビルドログに `[terms] 関係の参照先の用語がありません` という警告が出ます。
+- キーで指定した相手は、このページで使われている辞書から表記を引き、本文の用語と同じく点線の下線付きで表示されます。マウスを乗せると、その用語の説明と関係がポップアップで出ます。辞書にないキーを指定すると、ビルドログに `[terms] 関係の参照先の用語がありません` という警告が出ます。
 - 関係はキーの階層（`plan.express` のようなグループ）とは独立しています。グループに属していなくても上位語・下位語を書けます。
 - 逆向きの関係は自動では補いません。上位語と下位語の両方を表示したいときは、それぞれの用語に書きます。
 - 類義語は「言い換えに使ってよい語」、`avoid` は「使わない表記」です。表記ゆれとして避けたい語は `avoid` に書きます。

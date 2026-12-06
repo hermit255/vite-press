@@ -1,18 +1,24 @@
 <script setup lang="ts">
 /**
  * 本文（.vp-doc）の上にホバー・フォーカスしたとき、ポップアップを 1 つだけ表示する。
- *   - 用語（.term[data-term]）    → 表示中のページのスコープの用語辞書の表記・読み・説明
+ *   - 用語（.term[data-term]）    → 表示中のページのスコープの用語辞書の表記・読み・説明・関係
  *   - サイト内リンク（a[href]）   → リンク先ページ（#見出し付きならその節）のタイトルと冒頭文
  * イベントは document でまとめて受けるので、ページごとの準備は要らない。
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
-import { termsFor } from '../../terms'
+import { relationsOf, termsFor } from '../../terms'
 import { data as previews } from '../pagePreviews.data'
 import { normalizePagePath } from '../previewPath'
 
 type Content =
-  | { kind: 'term'; label: string; reading: string; description: string }
+  | {
+      kind: 'term'
+      label: string
+      reading: string
+      description: string
+      relations: ReturnType<typeof relationsOf>
+    }
   | { kind: 'link'; page: string; section?: string; excerpt: string }
 
 const SHOW_DELAY = 300
@@ -41,9 +47,16 @@ function findTarget(el: EventTarget | null): HTMLElement | null {
 
 function resolve(el: HTMLElement): Content | null {
   if (el.matches('.term')) {
-    const term = termsFor(currentPage.value.relativePath)[el.dataset.term ?? '']
+    const dict = termsFor(currentPage.value.relativePath)
+    const term = dict[el.dataset.term ?? '']
     return term
-      ? { kind: 'term', label: term.label, reading: term.reading, description: term.description }
+      ? {
+          kind: 'term',
+          label: term.label,
+          reading: term.reading,
+          description: term.description,
+          relations: relationsOf(term, dict)
+        }
       : null
   }
 
@@ -180,7 +193,18 @@ watch(() => route.path, hide)
       <p class="title">
         {{ content.label }}<span v-if="content.reading" class="reading">（{{ content.reading }}）</span>
       </p>
-      <p class="body">{{ content.description }}</p>
+      <p v-if="content.description" class="body">{{ content.description }}</p>
+      <dl v-if="content.relations.length" class="relations">
+        <template v-for="rel in content.relations" :key="rel.key">
+          <dt>{{ rel.label }}</dt>
+          <dd>
+            <template v-for="(r, i) in rel.refs" :key="i">
+              <template v-if="i > 0">、</template>
+              <span :class="{ 'is-term': r.key, 'is-avoid': rel.key === 'avoid' }">{{ r.label }}</span>
+            </template>
+          </dd>
+        </template>
+      </dl>
     </template>
     <template v-else>
       <p class="title">
@@ -227,6 +251,36 @@ watch(() => route.path, hide)
 }
 .is-link {
   border-top: 3px solid var(--vp-c-brand-1);
+}
+/* 用語の関係（上位語・下位語など）。種類を小さなラベルにして、相手の語を並べる */
+.relations {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--vp-c-divider);
+}
+.relations dt {
+  padding: 0 0.4em;
+  border-radius: 4px;
+  font-size: 0.85em;
+  line-height: 1.9;
+  white-space: nowrap;
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-default-soft);
+  justify-self: start;
+}
+.relations dd {
+  margin: 0;
+}
+/* 辞書に登録された用語は強調、使わない表記は打ち消し線 */
+.relations .is-term {
+  font-weight: 600;
+}
+.relations .is-avoid {
+  color: var(--vp-c-text-3);
+  text-decoration: line-through;
 }
 @keyframes hover-popup-in {
   from { opacity: 0; transform: translateY(-4px); }
