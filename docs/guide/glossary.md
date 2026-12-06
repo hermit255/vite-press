@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { useData } from 'vitepress'
-import { compareTerms, flattenTermSet, scopesFor, termsFor, termSets, type TermSet } from '../.vitepress/terms'
+import {
+  compareTerms,
+  flattenTermSet,
+  relationsOf,
+  scopesFor,
+  termsFor,
+  termSets,
+  type TermSet
+} from '../.vitepress/terms'
 
 // このページのスコープごとに、そのスコープで定義された用語を並べる。
 // 並び順は 階層（グループ）→ 読みの五十音順（compareTerms）
@@ -18,7 +26,9 @@ const groups = scopes.map((scope) => ({
       key,
       ...term,
       // 後のスコープに同じキー（または重なるグループ）があると、このページではそちらが使われる
-      overriddenBy: merged[key]?.scope === scope ? undefined : winnerScope(key)
+      overriddenBy: merged[key]?.scope === scope ? undefined : winnerScope(key),
+      // 上位語・下位語などの関係。{ term: キー } の参照は、このページの辞書で表記に解決する
+      relations: relationsOf(term, merged)
     }))
     .sort(compareTerms)
 }))
@@ -31,6 +41,8 @@ const groups = scopes.map((scope) => ({
 
 このページで使っているスコープ：<code v-for="s in scopes" :key="s" class="term-scope">{{ s }}</code>（後のスコープほど優先）
 
+表の「キー」は、本文では <code v-pre>{{ $terms.キー }}</code> の形で参照します（例：キーが `plan.express` なら <code v-pre>{{ $terms.plan.express }}</code>）。
+
 <template v-for="group in groups" :key="group.scope">
   <h3 :id="`scope-${group.scope}`">スコープ：{{ group.scope }}</h3>
   <p v-if="group.terms.length === 0" class="term-empty">このスコープに定義された用語はありません。</p>
@@ -40,24 +52,66 @@ const groups = scopes.map((scope) => ({
         <th>用語</th>
         <th>読み</th>
         <th>説明</th>
-        <th>使わない表記</th>
+        <th>関係</th>
         <th>キー</th>
       </tr>
     </thead>
     <tbody>
-      <tr v-for="term in group.terms" :key="term.key" :class="{ 'term-overridden': term.overriddenBy }">
+      <tr
+        v-for="term in group.terms"
+        :key="term.key"
+        :id="term.overriddenBy ? undefined : `term-${term.key}`"
+        :class="{ 'term-overridden': term.overriddenBy }"
+      >
         <td><strong>{{ term.label }}</strong></td>
         <td>{{ term.reading }}</td>
         <td>
           {{ term.description }}
           <span v-if="term.overriddenBy" class="term-note">（このページでは {{ term.overriddenBy }} スコープの定義で上書き）</span>
         </td>
-        <td><span v-for="a in term.avoid ?? []" :key="a" class="term-avoid">{{ a }}</span></td>
-        <td><code>$terms.{{ term.key }}</code></td>
+        <td>
+          <div v-for="rel in term.relations" :key="rel.key" class="term-relation">
+            <span class="term-relation-type">{{ rel.label }}</span>
+            <template v-for="(ref, i) in rel.refs" :key="i">
+              <template v-if="i > 0">、</template>
+              <a v-if="ref.key" :href="`#term-${ref.key}`">{{ ref.label }}</a>
+              <span v-else :class="{ 'term-avoid': rel.key === 'avoid' }">{{ ref.label }}</span>
+            </template>
+          </div>
+        </td>
+        <td><code>{{ term.key }}</code></td>
       </tr>
     </tbody>
   </table>
 </template>
+
+## 用語どうしの関係
+
+用語には、ほかの語との関係を書けます。用語集の「関係」列に、次の表の順で表示されます。
+
+| プロパティ | 関係 | 例 |
+|---|---|---|
+| `broader` | 上位語：この用語を一種として含む、より広い概念 | 速達便 → 配送プラン |
+| `narrower` | 下位語：この用語の一種である、より狭い概念 | 配送プラン → 通常便、速達便 |
+| `parts` | 部分：この用語を構成する部分 | 注文 → 注文明細、届け先、出荷 |
+| `instances` | 実例：この概念に当てはまる個別のもの | 倉庫 → 東京倉庫、大阪倉庫 |
+| `synonyms` | 類義語：意味が近く、言い換えに使ってよい語 | 会員 → 利用者 |
+| `antonyms` | 対義語：意味が対になる語 | 出荷 ↔ 入荷 |
+| `avoid` | 使わない表記：表記ゆれとして避ける語（打ち消し線で表示） | 会員 → ~~ユーザー~~、~~顧客~~ |
+
+```ts [.vitepress/terms/guide.ts]
+order: {
+  label: '注文',
+  ...
+  parts: ['注文明細', '届け先', { term: 'shipment' }]
+},
+```
+
+- 関係の相手は、**用語に登録していない語**（`'注文明細'` のような文字列）でも、**登録済みの用語**（`{ term: 'shipment' }` のようにキーで指定）でもかまいません。
+- キーで指定した相手は、このページで使われている辞書から表記を引き、その用語の行へのリンクになります。辞書にないキーを指定すると、ビルドログに `[terms] 関係の参照先の用語がありません` という警告が出ます。
+- 関係はキーの階層（`plan.express` のようなグループ）とは独立しています。グループに属していなくても上位語・下位語を書けます。
+- 逆向きの関係は自動では補いません。上位語と下位語の両方を表示したいときは、それぞれの用語に書きます。
+- 類義語は「言い換えに使ってよい語」、`avoid` は「使わない表記」です。表記ゆれとして避けたい語は `avoid` に書きます。
 
 ## スコープで辞書を分ける
 
