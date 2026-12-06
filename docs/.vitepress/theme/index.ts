@@ -18,7 +18,7 @@ export default {
       'layout-bottom': () => h(HoverPopup)
     }),
   enhanceApp({ app }) {
-    // Vue テンプレート（HTML ブロックやコンポーネント内）からも $t で用語を参照できるようにする
-    app.config.globalProperties.$t = t
+    // Vue テンプレート（HTML ブロックやコンポーネント内）からも $terms で用語を参照できるようにする
+    app.config.globalProperties.$terms = t
   }
 } satisfies Theme

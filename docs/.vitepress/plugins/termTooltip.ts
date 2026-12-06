@@ -21,7 +21,7 @@ export function termTooltipPlugin(
   const labels = [...keyByLabel.keys()].sort((a, b) => b.length - a.length)
   const pattern = new RegExp(labels.map(escapeRegExp).join('|'), 'g')
 
-  // コアルールの最後に実行する。{{ $t.xxx }} の置換（plugins/terms.ts）など、
+  // コアルールの最後に実行する。{{ $terms.xxx }} の置換（plugins/terms.ts）など、
   // 本文を書き換える他のルールが終わった後のテキストから用語を探すため
   md.core.ruler.push('term_tooltip', (state) => {
     if (state.env?.frontmatter?.terms === false) return

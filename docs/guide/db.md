@@ -9,21 +9,21 @@ history:
 
 # DB 定義書
 
-{{ $t.product }} で使うテーブルの定義です。各テーブルの定義は `guide/_parts/db/` の部品を `@include` で取り込んでいます。
+{{ $terms.product }} で使うテーブルの定義です。各テーブルの定義は `guide/_parts/db/` の部品を `@include` で取り込んでいます。
 
 ::: info このページの作り
-テーブル定義を直接ここに書かず、部品を取り込んでいるだけです。同じ部品は[設計書：{{ $t.order }}機能](./design-order)からも引用されています。
+テーブル定義を直接ここに書かず、部品を取り込んでいるだけです。同じ部品は[設計書：{{ $terms.order }}機能](./design-order)からも引用されています。
 :::
 
 ## テーブル一覧
 
 | 論理名 | 物理名 |
 |---|---|
-| {{ $t.member }} | [`members`](#members) |
-| {{ $t.order }} | [`orders`](#orders) |
-| {{ $t.shipment }} | [`shipments`](#shipments) |
+| {{ $terms.member }} | [`members`](#members) |
+| {{ $terms.order }} | [`orders`](#orders) |
+| {{ $terms.shipment }} | [`shipments`](#shipments) |
 
-## {{ $t.member }} {#members}
+## {{ $terms.member }} {#members}
 
 <!--@include: ./_parts/db/members.md#summary-->
 
@@ -35,7 +35,7 @@ history:
 
 <!--@include: ./_parts/db/members.md#indexes-->
 
-## {{ $t.order }} {#orders}
+## {{ $terms.order }} {#orders}
 
 <!--@include: ./_parts/db/orders.md#summary-->
 
@@ -47,7 +47,7 @@ history:
 
 <!--@include: ./_parts/db/orders.md#indexes-->
 
-## {{ $t.shipment }} {#shipments}
+## {{ $terms.shipment }} {#shipments}
 
 <!--@include: ./_parts/db/shipments.md#summary-->
 

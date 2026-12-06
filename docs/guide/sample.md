@@ -3,7 +3,7 @@
 VitePress は「Markdown を HTML にする」だけでなく、**ビルド時に Markdown を組み立てる仕組み**を持っています。
 これを使うと、Word や Excel の設計書でつらかった「同じことを何か所にも書く」「表記がばらつく」問題を、仕組みで防げます。
 
-このセクションでは、架空の配送管理サービス「{{ $t.product }}」のドキュメントを題材に、運用で役立つ機能を紹介します。
+このセクションでは、架空の配送管理サービス「{{ $terms.product }}」のドキュメントを題材に、運用で役立つ機能を紹介します。
 
 ## 機能と解決する課題
 
@@ -23,7 +23,7 @@ VitePress は「Markdown を HTML にする」だけでなく、**ビルド時�
 上の機能を組み合わせた、実際の運用に近いページです。
 
 - [DB 定義書](./db) … テーブル定義の部品を `@include` して全テーブルを並べたページ
-- [設計書：{{ $t.order }}機能](./design-order) … 同じ部品から必要な部分だけを引用した設計書
+- [設計書：{{ $terms.order }}機能](./design-order) … 同じ部品から必要な部分だけを引用した設計書
 - [ADR 一覧](./adr/) … 個別の ADR ページから一覧を自動生成
 
 ## ファイル構成
@@ -33,9 +33,9 @@ docs/
 ├── .vitepress/
 │   ├── config.mts            # srcExclude と markdown プラグインの登録
 │   ├── terms.ts              # 用語辞書（表記の唯一の定義元）
-│   ├── plugins/terms.ts      # {{ $t.xxx }} をビルド時に置換する markdown-it プラグイン
+│   ├── plugins/terms.ts      # {{ $terms.xxx }} をビルド時に置換する markdown-it プラグイン
 │   └── theme/
-│       ├── index.ts          # $t の登録、文書情報の自動差し込み
+│       ├── index.ts          # $terms の登録、文書情報の自動差し込み
 │       └── components/DocStatus.vue
 └── guide/
     ├── _parts/               # 部品置き場（ページとしては公開しない）

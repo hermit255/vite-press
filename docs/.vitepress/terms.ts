@@ -1,6 +1,6 @@
 // 用語辞書（サイト全体の表記の唯一の定義元）
 //
-// Markdown からは {{ $t.product }} のように参照する。
+// Markdown からは {{ $terms.product }} のように参照する。
 // ここの label を変えるだけで、全ページの表記が一括で変わる。
 // 用語集ページ（/guide/glossary）もこのファイルから自動生成される。
 
@@ -56,7 +56,7 @@ export const terms = {
 
 export type TermKey = keyof typeof terms
 
-/** キー → 正式表記 のフラットな辞書（$t として公開する） */
+/** キー → 正式表記 のフラットな辞書（$terms として公開する） */
 export const t = Object.fromEntries(
   Object.entries(terms).map(([key, term]) => [key, term.label])
 ) as Record<TermKey, string>

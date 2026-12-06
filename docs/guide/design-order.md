@@ -7,12 +7,12 @@ history:
   - { version: '0.2', date: '2026-12-01', author: '鈴木', note: 'キャンセル条件を追記' }
 ---
 
-# 設計書：{{ $t.order }}機能
+# 設計書：{{ $terms.order }}機能
 
 ## 概要
 
-{{ $t.member }}が {{ $t.product }} 上で{{ $t.order }}を作成し、{{ $t.shipment }}されるまでの状態を管理する。
-{{ $t.console }}のオペレーターは、{{ $t.shipment }}前の{{ $t.order }}をキャンセルできる。
+{{ $terms.member }}が {{ $terms.product }} 上で{{ $terms.order }}を作成し、{{ $terms.shipment }}されるまでの状態を管理する。
+{{ $terms.console }}のオペレーターは、{{ $terms.shipment }}前の{{ $terms.order }}をキャンセルできる。
 
 ## 状態遷移
 
@@ -23,18 +23,18 @@ history:
 | 現在の状態 | 遷移できる状態 | 備考 |
 |---|---|---|
 | `received`（受付済み） | `shipped` / `canceled` | |
-| `shipped`（{{ $t.shipment }}済み） | なし | キャンセル不可（エラーコード [E2002](./data-loader#E2002)） |
+| `shipped`（{{ $terms.shipment }}済み） | なし | キャンセル不可（エラーコード [E2002](./data-loader#E2002)） |
 | `canceled`（キャンセル） | なし | |
 
 ## 関連テーブル
 
 DB 定義書と同じ部品から、カラム定義だけを引用している。全体は [DB 定義書](./db) を参照。
 
-### orders（{{ $t.order }}）
+### orders（{{ $terms.order }}）
 
 <!--@include: ./_parts/db/orders.md#columns-->
 
-### shipments（{{ $t.shipment }}）
+### shipments（{{ $terms.shipment }}）
 
 <!--@include: ./_parts/db/shipments.md#columns-->
 
@@ -42,11 +42,11 @@ DB 定義書と同じ部品から、カラム定義だけを引用している�
 
 ### キャンセル
 
-1. {{ $t.console }}で対象の{{ $t.order }}を開き、「キャンセル」を押す。
+1. {{ $terms.console }}で対象の{{ $terms.order }}を開き、「キャンセル」を押す。
 2. `orders.status` が `received` であることを確認する。それ以外ならエラー E2002 を返す。
 3. `orders.status` を `canceled` に更新する。
-4. {{ $t.member }}にキャンセル完了メールを送る。
+4. {{ $terms.member }}にキャンセル完了メールを送る。
 
 ::: warning 未決事項
-一部だけ{{ $t.shipment }}済みの{{ $t.order }}を部分キャンセルできるようにするかは、[ADR-0003](./adr/0003-partial-cancel) で検討中。
+一部だけ{{ $terms.shipment }}済みの{{ $terms.order }}を部分キャンセルできるようにするかは、[ADR-0003](./adr/0003-partial-cancel) で検討中。
 :::

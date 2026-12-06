@@ -15,7 +15,7 @@ export default defineConfig({
   srcExclude: ['**/_parts/**'],
   markdown: {
     config(md) {
-      // {{ $t.xxx }} を用語の正式表記に置き換える
+      // {{ $terms.xxx }} を用語の正式表記に置き換える
       termsPlugin(md, t)
       // 本文中の用語を自動検出して、ホバーで説明を出せるようにする
       // （置換後の表記も対象にするため、termTooltip 側で最後に実行されるよう登録している）

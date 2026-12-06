@@ -10,7 +10,7 @@ deciders: 山田, 佐藤
 
 ## 背景
 
-{{ $t.product }} の{{ $t.order }}・{{ $t.shipment }}データを保存する RDBMS を選ぶ必要がある。
+{{ $terms.product }} の{{ $terms.order }}・{{ $terms.shipment }}データを保存する RDBMS を選ぶ必要がある。
 
 ## 決定
 

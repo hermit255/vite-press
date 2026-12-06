@@ -2,7 +2,7 @@
 <!-- #region columns -->
 | # | 論理名 | 物理名 | 型 | ... |
 |---|---|---|---|---|
-| 1 | {{ $t.member }} ID | `id` | `bigint` | ... |
+| 1 | {{ $terms.member }} ID | `id` | `bigint` | ... |
 <!-- #endregion columns -->
 
 <!-- 引用側：#region 名を付けて、その範囲だけを取り込む -->

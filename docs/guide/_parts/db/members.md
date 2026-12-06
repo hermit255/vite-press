@@ -1,15 +1,15 @@
 <!-- #region summary -->
 | 項目 | 値 |
 |---|---|
-| 論理名 | {{ $t.member }} |
+| 論理名 | {{ $terms.member }} |
 | 物理名 | `members` |
-| 概要 | {{ $t.product }} に登録した{{ $t.member }}の基本情報 |
+| 概要 | {{ $terms.product }} に登録した{{ $terms.member }}の基本情報 |
 <!-- #endregion summary -->
 
 <!-- #region columns -->
 | # | 論理名 | 物理名 | 型 | NULL | 既定値 | 備考 |
 |---|---|---|---|---|---|---|
-| 1 | {{ $t.member }} ID | `id` | `bigint` | NO | 自動採番 | PK |
+| 1 | {{ $terms.member }} ID | `id` | `bigint` | NO | 自動採番 | PK |
 | 2 | メールアドレス | `email` | `varchar(255)` | NO | | UNIQUE |
 | 3 | 氏名 | `name` | `varchar(100)` | NO | | |
 | 4 | 状態 | `status` | `varchar(20)` | NO | `'active'` | `active` / `suspended` / `withdrawn` |

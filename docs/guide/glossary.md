@@ -28,7 +28,7 @@ const list = Object.entries(terms)
       <td>{{ term.reading }}</td>
       <td>{{ term.description }}</td>
       <td><span v-for="a in term.avoid ?? []" :key="a" class="term-avoid">{{ a }}</span></td>
-      <td><code>$t.{{ term.key }}</code></td>
+      <td><code>$terms.{{ term.key }}</code></td>
     </tr>
   </tbody>
 </table>

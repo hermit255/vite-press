@@ -5,21 +5,21 @@
 
 ## 使い方
 
-本文中に `$t.キー` を二重の波かっこで囲んで書きます。
+本文中に `$terms.キー` を二重の波かっこで囲んで書きます。
 
 ```md
-{{ $t.product }} は、{{ $t.member }}からの{{ $t.order }}を受け付けて{{ $t.shipment }}までを管理します。
+{{ $terms.product }} は、{{ $terms.member }}からの{{ $terms.order }}を受け付けて{{ $terms.shipment }}までを管理します。
 ```
 
 表示結果：
 
-> {{ $t.product }} は、{{ $t.member }}からの{{ $t.order }}を受け付けて{{ $t.shipment }}までを管理します。
+> {{ $terms.product }} は、{{ $terms.member }}からの{{ $terms.order }}を受け付けて{{ $terms.shipment }}までを管理します。
 
 見出し・表・リンクのテキストの中でも使えます。
 
-### {{ $t.console }}の操作
+### {{ $terms.console }}の操作
 
-この見出しも変数で書いています。右の目次やローカル検索にも、置換後の「{{ $t.console }}」が入ります。
+この見出しも変数で書いています。右の目次やローカル検索にも、置換後の「{{ $terms.console }}」が入ります。
 
 ## 用語辞書
 
@@ -52,7 +52,7 @@ export const terms = {
 | 段階 | 場所 | 効く範囲 |
 |---|---|---|
 | ビルド時 | `.vitepress/plugins/terms.ts`（markdown-it プラグイン） | Markdown の本文・見出し・表。ページタイトル・目次・検索インデックスにも反映される |
-| 描画時 | `.vitepress/theme/index.ts`（`app.config.globalProperties.$t`） | HTML ブロックや Vue コンポーネントの中 |
+| 描画時 | `.vitepress/theme/index.ts`（`app.config.globalProperties.$terms`） | HTML ブロックや Vue コンポーネントの中 |
 
 ```ts [.vitepress/config.mts]
 import { t } from './terms'
@@ -68,9 +68,9 @@ export default defineConfig({
 ```
 
 ::: details なぜ Vue の補間だけでは足りないのか
-VitePress の Markdown は Vue テンプレートとしてコンパイルされるので、`app.config.globalProperties.$t` を登録するだけでも本文には正しい表記が表示されます。
+VitePress の Markdown は Vue テンプレートとしてコンパイルされるので、`app.config.globalProperties.$terms` を登録するだけでも本文には正しい表記が表示されます。
 
-ただし Vue の補間は**ブラウザで描画するとき**に評価されるため、ビルド時に作られる次のものには <code v-pre>{{ $t.product }}</code> という生の文字列が残ります。
+ただし Vue の補間は**ブラウザで描画するとき**に評価されるため、ビルド時に作られる次のものには <code v-pre>{{ $terms.product }}</code> という生の文字列が残ります。
 
 - 見出しのアンカー ID と、ページの `<title>`
 - ローカル検索のインデックス（「ハコブネ」で検索してもヒットしない）
@@ -82,12 +82,12 @@ HTML ブロックの中では Vue の補間が効きます。
 
 ```html
 <div class="custom-block info">
-  <p>お問い合わせは {{ $t.company }} サポート窓口まで。</p>
+  <p>お問い合わせは {{ $terms.company }} サポート窓口まで。</p>
 </div>
 ```
 
 <div class="custom-block info">
-  <p>お問い合わせは {{ $t.company }} サポート窓口まで。</p>
+  <p>お問い合わせは {{ $terms.company }} サポート窓口まで。</p>
 </div>
 
 ## ページ単位の変数
@@ -121,5 +121,5 @@ const { site } = useData()
   grep -rn -e 'ユーザー' -e '顧客' -e 'オーダー' docs/ --include='*.md'
   ```
 - **コードブロックは置換されない**：コードブロックの中はビルド時の置換も Vue の補間も効かないので、記法そのものをそのまま説明できます。
-  ただし**インラインコード**（バッククォート 1 つ）の中は Vue の補間が効いてしまいます。記法をそのまま見せたいときは、バッククォートの代わりに `<code v-pre>` タグで囲みます（例：<code v-pre>{{ $t.product }}</code>）。
-- **名称変更の影響範囲がわかる**：`grep -rn '\$t.product' docs/` で、その用語を使っている箇所を一覧できます。
+  ただし**インラインコード**（バッククォート 1 つ）の中は Vue の補間が効いてしまいます。記法をそのまま見せたいときは、バッククォートの代わりに `<code v-pre>` タグで囲みます（例：<code v-pre>{{ $terms.product }}</code>）。
+- **名称変更の影響範囲がわかる**：`grep -rn '\$terms.product' docs/` で、その用語を使っている箇所を一覧できます。

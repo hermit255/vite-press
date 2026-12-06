@@ -1,18 +1,18 @@
 import type { MarkdownRenderer } from 'vitepress'
 
-const PATTERN = /\{\{\s*\$t\.(\w+)\s*\}\}/g
+const PATTERN = /\{\{\s*\$terms\.(\w+)\s*\}\}/g
 
 /**
- * Markdown 本文中の {{ $t.xxx }} をビルド時に用語辞書の値へ置き換える。
+ * Markdown 本文中の {{ $terms.xxx }} をビルド時に用語辞書の値へ置き換える。
  *
- * Vue の補間（globalProperties の $t）だけでも表示はできるが、
+ * Vue の補間（globalProperties の $terms）だけでも表示はできるが、
  * それだと見出しのアンカー・ページタイトル・ローカル検索のインデックスに
- * "{{ $t.product }}" という生の文字列が残ってしまう。
+ * "{{ $terms.product }}" という生の文字列が残ってしまう。
  * markdown-it の段階で置換しておけば、それらにも正しい表記が入る。
  *
  * コードブロック・インラインコード・<code> タグの中は置換しない（記法の説明を書けるように）。
  * ただしインラインコードの中は Vue の補間が効くため、記法をそのまま見せたいときは
- * <code v-pre>{{ $t.xxx }}</code> と書く。
+ * <code v-pre>{{ $terms.xxx }}</code> と書く。
  */
 export function termsPlugin(md: MarkdownRenderer, dict: Record<string, string>) {
   md.core.ruler.after('text_join', 'terms', (state) => {
@@ -25,7 +25,7 @@ export function termsPlugin(md: MarkdownRenderer, dict: Record<string, string>) 
 
     for (const token of state.tokens) {
       if (token.type !== 'inline' || !token.children) continue
-      // <code v-pre>{{ $t.xxx }}</code> と書いた部分は、記法の説明として置換しない
+      // <code v-pre>{{ $terms.xxx }}</code> と書いた部分は、記法の説明として置換しない
       let inCode = false
       for (const child of token.children) {
         if (child.type === 'html_inline') {

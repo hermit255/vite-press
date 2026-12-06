@@ -44,7 +44,7 @@ docker compose run --rm docs npm add -D <package>
 docs/
 ├── .vitepress/
 │   ├── config.mts          # サイト設定（ナビ・サイドバーなど）
-│   ├── terms.ts            # 用語辞書（{{ $t.xxx }} の表記と、ホバーで出す説明の定義元）
+│   ├── terms.ts            # 用語辞書（{{ $terms.xxx }} の表記と、ホバーで出す説明の定義元）
 │   ├── plugins/            # markdown-it プラグイン（用語の置換・用語ツールチップ）
 │   └── theme/              # カスタムテーマ（文書情報の表示・ホバーポップアップなど）
 ├── index.md                # トップページ
