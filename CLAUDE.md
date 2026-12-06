@@ -24,6 +24,19 @@
 
 **理由**：ホスト PC の環境差（OS、ランタイムのバージョン、グローバルにインストールされたパッケージ）に依存させず、`git clone` と `docker compose up` だけで誰でも同じ環境を再現できるようにするためです。
 
+## 用語
+
+このアプリケーション（ドキュメントサイト）では、次の語を以下の意味で使います。ユーザーの指示に出てくるこれらの語も、この意味で解釈してください。
+
+| 用語 | キー | 意味 |
+| --- | --- | --- |
+| プロジェクト | `projects` | 画面左のサイドバー、すなわち `docs/.vitepress/config.mts` の `themeConfig.sidebar` のキー（`/guide/` など）に属するドキュメント群 |
+| ドキュメント | `docs` | 1 つのページ、またはその元になる md ファイル |
+| 用語 | `terms` | `docs/.vitepress/terms/` 配下で定義されたデータ、またはそれを描画した表（用語集） |
+
+- 定義元は `docs/.vitepress/terms/vitaPress.ts`。`README.md` の「用語」にも同じ表がある。
+- どれかの意味を変えたり用語を足したりしたときは、`vitaPress.ts`・`README.md`・この節の 3 か所をそろえる。
+
 ## compose の規約
 
 - ファイル名は `compose.yaml`。ローカル専用の上書き設定は `compose.override.yaml` に書き、`.gitignore` に入れる。
