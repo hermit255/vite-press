@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /**
  * 本文（.vp-doc）の上にホバー・フォーカスしたとき、ポップアップを 1 つだけ表示する。
- *   - 用語（.term[data-term]）    → terms.ts の表記・読み・説明
+ *   - 用語（.term[data-term]）    → 表示中のページのスコープの用語辞書の表記・読み・説明
  *   - サイト内リンク（a[href]）   → リンク先ページ（#見出し付きならその節）のタイトルと冒頭文
  * イベントは document でまとめて受けるので、ページごとの準備は要らない。
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
-import { terms } from '../../terms'
+import { termsFor } from '../../terms'
 import { data as previews } from '../pagePreviews.data'
 import { normalizePagePath } from '../previewPath'
 
@@ -20,7 +20,7 @@ const HIDE_DELAY = 150
 const GAP = 8
 const POPUP_ID = 'hover-popup'
 
-const { site } = useData()
+const { site, page: currentPage } = useData()
 const route = useRoute()
 
 const content = ref<Content | null>(null)
@@ -41,8 +41,10 @@ function findTarget(el: EventTarget | null): HTMLElement | null {
 
 function resolve(el: HTMLElement): Content | null {
   if (el.matches('.term')) {
-    const term = terms[el.dataset.term as keyof typeof terms]
-    return term ? { kind: 'term', ...term } : null
+    const term = termsFor(currentPage.value.relativePath)[el.dataset.term ?? '']
+    return term
+      ? { kind: 'term', label: term.label, reading: term.reading, description: term.description }
+      : null
   }
 
   const url = new URL((el as HTMLAnchorElement).href, location.href)

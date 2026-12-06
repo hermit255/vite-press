@@ -32,7 +32,7 @@ VitePress は「Markdown を HTML にする」だけでなく、**ビルド時�
 docs/
 ├── .vitepress/
 │   ├── config.mts            # srcExclude と markdown プラグインの登録
-│   ├── terms.ts              # 用語辞書（表記の唯一の定義元）
+│   ├── terms/                # 用語辞書（表記の唯一の定義元。スコープごとにファイルを分ける）
 │   ├── plugins/terms.ts      # {{ $terms.xxx }} をビルド時に置換する markdown-it プラグイン
 │   └── theme/
 │       ├── index.ts          # $terms の登録、文書情報の自動差し込み

@@ -4,7 +4,7 @@
 
 ## 用語の説明
 
-`docs/.vitepress/terms.ts` に登録した用語は、本文に出てくると自動で点線の下線が付き、ホバーで説明が出ます。
+`docs/.vitepress/terms/` に登録した用語（そのページのスコープの用語）は、本文に出てくると自動で点線の下線が付き、ホバーで説明が出ます。
 
 たとえば、会員が注文すると、倉庫から出荷されます。注文の状況は管理コンソールで確認できます。
 
@@ -14,16 +14,16 @@
 
 ### 用語を追加する
 
-`terms.ts` の `terms` に 1 件追加します。`label` が本文から検出する表記、`description` がポップアップに出る説明です。
+使いたいスコープのファイル（全ページなら `terms/global.ts`）に 1 件追加します。`label` が本文から検出する表記、`description` がポップアップに出る説明です。
 
-```ts
-export const terms = {
+```ts [.vitepress/terms/global.ts]
+export default {
   invoice: {
     label: '請求書',
     reading: 'せいきゅうしょ',
     description: '月末に会員へ発行する利用料金の明細。'
   }
-}
+} satisfies TermSet
 ```
 
 ::: warning 部分一致に注意

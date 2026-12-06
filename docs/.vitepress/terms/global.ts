@@ -1,21 +1,12 @@
-// 用語辞書（サイト全体の表記の唯一の定義元）
+// global スコープの用語辞書（全ページで使う用語）
 //
 // Markdown からは {{ $terms.product }} のように参照する。
-// ここの label を変えるだけで、全ページの表記が一括で変わる。
-// 用語集ページ（/guide/glossary）もこのファイルから自動生成される。
+// ここの label を変えるだけで、このスコープを使う全ページの表記が一括で変わる。
+// どのページでどのスコープを使うかは ./index.ts の scopeRules で決める。
 
-export interface Term {
-  /** 正式な表記 */
-  label: string
-  /** 読み（用語集の並び順・ふりがな用） */
-  reading: string
-  /** 説明 */
-  description: string
-  /** 使わない表記（言い換え前の揺れ） */
-  avoid?: string[]
-}
+import type { TermSet } from './types'
 
-export const terms = {
+export default {
   product: {
     label: 'ハコブネ',
     reading: 'はこぶね',
@@ -52,11 +43,4 @@ export const terms = {
     description: '社内のオペレーターが使う管理画面。',
     avoid: ['管理画面', 'バックオフィス', 'admin']
   }
-} satisfies Record<string, Term>
-
-export type TermKey = keyof typeof terms
-
-/** キー → 正式表記 のフラットな辞書（$terms として公開する） */
-export const t = Object.fromEntries(
-  Object.entries(terms).map(([key, term]) => [key, term.label])
-) as Record<TermKey, string>
+} satisfies TermSet

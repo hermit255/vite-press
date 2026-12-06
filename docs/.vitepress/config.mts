@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress'
-import { t, terms } from './terms'
+import { labelsFor, termsFor } from './terms'
 import { termsPlugin } from './plugins/terms'
 import { termTooltipPlugin } from './plugins/termTooltip'
 
@@ -15,11 +15,11 @@ export default defineConfig({
   srcExclude: ['**/_parts/**'],
   markdown: {
     config(md) {
-      // {{ $terms.xxx }} を用語の正式表記に置き換える
-      termsPlugin(md, t)
+      // {{ $terms.xxx }} を用語の正式表記に置き換える（辞書はページのパスで決まるスコープから作る）
+      termsPlugin(md, labelsFor)
       // 本文中の用語を自動検出して、ホバーで説明を出せるようにする
       // （置換後の表記も対象にするため、termTooltip 側で最後に実行されるよう登録している）
-      md.use(termTooltipPlugin, terms)
+      md.use(termTooltipPlugin, termsFor)
     }
   },
   themeConfig: {

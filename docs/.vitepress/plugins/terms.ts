@@ -4,6 +4,7 @@ const PATTERN = /\{\{\s*\$terms\.(\w+)\s*\}\}/g
 
 /**
  * Markdown 本文中の {{ $terms.xxx }} をビルド時に用語辞書の値へ置き換える。
+ * 使う辞書はページごとに決まる（terms/index.ts の scopeRules）。
  *
  * Vue の補間（globalProperties の $terms）だけでも表示はできるが、
  * それだと見出しのアンカー・ページタイトル・ローカル検索のインデックスに
@@ -14,8 +15,13 @@ const PATTERN = /\{\{\s*\$terms\.(\w+)\s*\}\}/g
  * ただしインラインコードの中は Vue の補間が効くため、記法をそのまま見せたいときは
  * <code v-pre>{{ $terms.xxx }}</code> と書く。
  */
-export function termsPlugin(md: MarkdownRenderer, dict: Record<string, string>) {
+export function termsPlugin(
+  md: MarkdownRenderer,
+  /** ページ（docs/ からの相対パス）ごとの キー → 正式表記 の辞書を返す */
+  dictFor: (relativePath?: string) => Record<string, string>
+) {
   md.core.ruler.after('text_join', 'terms', (state) => {
+    const dict = dictFor(state.env.relativePath)
     const replace = (text: string, warn: boolean) =>
       text.replace(PATTERN, (raw, key: string) => {
         if (key in dict) return dict[key]

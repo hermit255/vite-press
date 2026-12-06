@@ -23,10 +23,10 @@
 
 ## 用語辞書
 
-用語は `docs/.vitepress/terms.ts` にまとめて定義します。
+用語は `docs/.vitepress/terms/` にスコープごとのファイルで定義します。全ページで使う用語は `global.ts` に書きます。
 
-```ts
-export const terms = {
+```ts [.vitepress/terms/global.ts]
+export default {
   product: {
     label: 'ハコブネ',           // 正式な表記
     reading: 'はこぶね',         // 用語集の並び順に使う
@@ -40,8 +40,10 @@ export const terms = {
     avoid: ['ユーザー', '顧客', 'お客様']
   },
   // ...
-}
+} satisfies TermSet
 ```
+
+特定のディレクトリ配下だけで使う用語や、そこでだけ表記を変えたい用語は、別のスコープ（`terms/<スコープ名>.ts`）に分けて、パスごとに統合して使えます。詳しくは[用語集のスコープの説明](./glossary#スコープで辞書を分ける)を参照してください。
 
 `label` だけでなく読みや説明、「使わない表記」も一緒に持たせておくと、同じデータから[用語集](./glossary)を自動生成できます。
 
@@ -55,13 +57,14 @@ export const terms = {
 | 描画時 | `.vitepress/theme/index.ts`（`app.config.globalProperties.$terms`） | HTML ブロックや Vue コンポーネントの中 |
 
 ```ts [.vitepress/config.mts]
-import { t } from './terms'
+import { labelsFor } from './terms'
 import { termsPlugin } from './plugins/terms'
 
 export default defineConfig({
   markdown: {
     config(md) {
-      termsPlugin(md, t) // [!code focus]
+      // ページのパスから、そのページのスコープを統合した辞書を引く
+      termsPlugin(md, labelsFor) // [!code focus]
     }
   }
 })
