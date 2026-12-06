@@ -1,4 +1,5 @@
 ---
+menu: { group: 実例：ドキュメント一式, order: 1 }
 docId: DB-001
 status: approved
 approver: 山田（テックリード）

@@ -1,3 +1,7 @@
+---
+menu: { group: 実例：ドキュメント一式, order: 3 }
+---
+
 <script setup lang="ts">
 import { withBase } from 'vitepress'
 import { data as adrs } from './adr.data'

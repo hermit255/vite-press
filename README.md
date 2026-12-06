@@ -8,7 +8,7 @@
 
 | 用語 | キー | 意味 |
 | --- | --- | --- |
-| プロジェクト | `projects` | 画面左のサイドバー、すなわち `config.mts` の `themeConfig.sidebar` のキー（`/guide/` など）に属するドキュメント群 |
+| プロジェクト | `projects` | `docs/` 直下の、`_project/` を持つディレクトリ（`docs/guide/` など）に属するドキュメント群。ナビの項目と画面左のサイドバーはプロジェクトごとに作られる |
 | ドキュメント | `docs` | 1 つのページ、またはその元になる md ファイル |
 | 用語 | `terms` | `docs/.vitepress/terms/` 配下で定義されたデータ、またはそれを描画した表（用語集） |
 
@@ -54,17 +54,50 @@ docker compose run --rm docs npm add -D <package>
 
 ```
 docs/
-├── .vitepress/
-│   ├── config.mts          # サイト設定（ナビ・サイドバーなど）
-│   ├── terms/              # 用語辞書（{{ $terms.xxx }} の表記と、ホバーで出す説明の定義元。スコープごとにファイルを分ける）
+├── .vitepress/             # サイト全体（グローバル）の設定
+│   ├── config.mts          # サイト設定。ナビ・サイドバーはプロジェクトの走査結果から作る
+│   ├── projects/           # プロジェクトの走査（ナビ・サイドバー・用語スコープの組み立て）
+│   ├── terms/              # グローバルの用語辞書と、用語スコープの統合の仕組み
 │   ├── plugins/            # markdown-it プラグイン（用語の置換・用語ツールチップ）
-│   └── theme/              # カスタムテーマ（文書情報の表示・ホバーポップアップなど）
-├── index.md                # トップページ
-└── guide/                  # ガイドページ・運用サンプル集（変数・include・データローダーなど）
-    └── _parts/             # include / コード取り込み用の部品（ページとしては公開しない）
+│   └── theme/              # カスタムテーマ（文書情報の表示・ホバーポップアップ・プロジェクト一覧など）
+├── index.md                # トップページ（プロジェクトの一覧は自動生成）
+└── guide/                  # プロジェクト：ガイド・運用サンプル集
+    ├── _project/           # このプロジェクトの設定（ページとしては公開しない）
+    │   ├── project.ts      # 名前・説明・並び順・サイドバーのグループ順
+    │   └── terms.ts        # このプロジェクトの用語（guide スコープ）
+    ├── _parts/             # include / コード取り込み用の部品（ページとしては公開しない）
+    └── index.md            # プロジェクトのトップ
 ```
 
-`docs/guide/` には、用語の変数化や `@include` による DB 定義の共有など、VitePress の機能を使ったドキュメント運用の例をまとめています。開発サーバーで http://localhost:5173/guide/sample を開いてください。
+`docs/guide/` には、用語の変数化や `@include` による DB 定義の共有など、VitePress の機能を使ったドキュメント運用の例をまとめています。開発サーバーで http://localhost:5173/guide/ を開いてください。
+
+## プロジェクトを追加する
+
+`docs/` 直下にディレクトリを作り、`_project/project.ts` を置くだけです。`docs/.vitepress/` や `docs/index.md` は編集しません。
+
+```
+docs/<プロジェクト>/
+├── _project/
+│   ├── project.ts   # 必須。title / description / order / groups / scopes（型は ProjectConfig）
+│   └── terms.ts     # 任意。このプロジェクトの用語（スコープ名はディレクトリ名）
+├── index.md         # プロジェクトのトップ（ナビとトップページの一覧からのリンク先）
+└── *.md
+```
+
+- ナビの項目とトップページの一覧は `project.ts` から自動で作られます。
+- サイドバーには、frontmatter に `menu` を書いたページだけが載ります。
+
+  ```md
+  ---
+  menu: { group: 運用サンプル集, order: 1, text: 概要 }
+  ---
+  ```
+
+  `group` の並び順は `project.ts` の `groups` で決めます。`text` を省略すると frontmatter の `title`、それもなければ最初の `#` 見出しを使います。
+- 開発サーバーの起動中にプロジェクトを足したり `_project/` や `menu` を変えたりすると、自動で再起動して反映されます。
+- `_project/*.ts` は Node が型注釈を取り除いてそのまま読み込むので、`enum` などの型注釈を取り除くだけでは動かない構文は使えません（型の import は `import type` で書きます）。
+
+詳しくは http://localhost:5173/guide/ の「プロジェクト」「サイドバー」を参照してください。
 
 ## デプロイ（GitHub Pages）
 

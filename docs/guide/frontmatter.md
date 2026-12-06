@@ -1,4 +1,5 @@
 ---
+menu: { group: 運用サンプル集, order: 8 }
 docId: SMP-007
 status: draft
 approver: 未定

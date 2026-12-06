@@ -8,25 +8,27 @@
 // - 本文中の用語の自動検出（ホバーで説明）も、そのページのスコープの用語だけが対象になる
 // - 用語集ページ（/guide/glossary）もここから自動生成される
 //
-// スコープを増やすときは、
-//   1. このディレクトリに <scope>.ts を作り、termSets に登録する
-//   2. scopeRules に「どのパス配下で、どのスコープを使うか」を足す
+// スコープは 2 種類ある。
+//   - グローバルのスコープ：このディレクトリのファイル（global.ts など）。globalTermSets に登録する
+//   - プロジェクトのスコープ：各プロジェクトの _project/terms.ts。スコープ名はディレクトリ名
+//     （docs/guide/_project/terms.ts → guide スコープ）。登録は不要で、config の起動時に走査される
+//
+// 走査の結果（全スコープの辞書と、パスごとのスコープ設定）は registerTerms() で登録する。
+// Node 側は config.mts が、ブラウザ側はテーマが（themeConfig.terms 経由で受け取って）登録する。
 
 import type { LabelTree, RelationKey, ScopedTerm, Term, TermRef, TermSet } from './types'
 import global from './global'
-import guide from './guide'
 import vitaPress from './vitaPress'
 
 export type { Term, ScopedTerm, TermSet, LabelTree, TermRef, RelationKey } from './types'
 
-/** スコープ名 → 用語辞書 */
-export const termSets = {
+/** グローバルのスコープ名 → 用語辞書（プロジェクトに属さない、サイト全体の用語） */
+export const globalTermSets: Record<string, TermSet> = {
   global,
-  vitaPress,
-  guide,
-} satisfies Record<string, TermSet>
+  vitaPress
+}
 
-export type ScopeName = keyof typeof termSets
+export type ScopeName = string
 
 export interface ScopeRule {
   /** 対象ページの接頭辞（docs/ からの相対パス。例：'foo/'） */
@@ -35,16 +37,34 @@ export interface ScopeRule {
   scopes: ScopeName[]
 }
 
-/** どのルールにも当てはまらないページで使うスコープ */
+/** 用語辞書の登録内容（themeConfig.terms としてブラウザにも渡す） */
+export interface TermsRegistry {
+  /** スコープ名 → 用語辞書（グローバルとプロジェクトの両方） */
+  termSets: Record<ScopeName, TermSet>
+  /** パスごとのスコープ設定。複数当てはまるときは path が最も長いルールを使う */
+  scopeRules: ScopeRule[]
+}
+
+/** どのルールにも当てはまらないページで使うスコープ。プロジェクトも既定ではこれを継承する */
 export const defaultScopes: ScopeName[] = ['global']
 
-/**
- * パスごとのスコープ設定。複数当てはまるときは path が最も長いルールを使う
- * 例：{ path: 'foo/', scopes: ['global', 'foo'] }
- */
-export const scopeRules: ScopeRule[] = [
-  { path: 'guide/', scopes: ['global', 'guide'] }
-]
+/** スコープ名 → 用語辞書（registerTerms で中身が入れ替わる） */
+export const termSets: Record<ScopeName, TermSet> = { ...globalTermSets }
+
+/** パスごとのスコープ設定（registerTerms で中身が入れ替わる） */
+export const scopeRules: ScopeRule[] = []
+
+let registered: TermsRegistry | undefined
+
+/** 走査した用語辞書を登録する（同じものを何度登録しても作り直さない） */
+export function registerTerms(registry: TermsRegistry) {
+  if (registry === registered) return
+  registered = registry
+  for (const key of Object.keys(termSets)) delete termSets[key]
+  Object.assign(termSets, registry.termSets)
+  scopeRules.splice(0, scopeRules.length, ...registry.scopeRules)
+  cache.clear()
+}
 
 /** ページ（docs/ からの相対パス。例：'foo/bar.md'）で使うスコープ */
 export function scopesFor(relativePath = ''): ScopeName[] {
@@ -117,18 +137,30 @@ export function mergeScopes(scopes: readonly ScopeName[]): Record<string, Scoped
   const cacheKey = scopes.join(',')
   let merged = cache.get(cacheKey)
   if (!merged) {
-    merged = {}
-    for (const scope of scopes) {
-      const flat = flattenTermSet(termSets[scope] as TermSet)
-      // このスコープが定義するノードと、位置が重なる前のスコープの用語を取り除く
-      for (const key of Object.keys(merged)) {
-        if (Object.keys(flat).some((k) => overlaps(k, key))) delete merged[key]
-      }
-      for (const [key, term] of Object.entries(flat)) {
-        merged[key] = { ...term, scope }
-      }
-    }
+    merged = mergeTermSets(
+      scopes.flatMap((scope): [ScopeName, TermSet][] => {
+        if (termSets[scope]) return [[scope, termSets[scope]]]
+        console.warn(`[terms] 登録されていないスコープです: ${scope}`)
+        return []
+      })
+    )
     cache.set(cacheKey, merged)
+  }
+  return merged
+}
+
+/** [スコープ名, 辞書] の並びを順に統合する（mergeScopes の本体。登録前の辞書にも使える） */
+export function mergeTermSets(sets: [ScopeName, TermSet][]): Record<string, ScopedTerm> {
+  const merged: Record<string, ScopedTerm> = {}
+  for (const [scope, set] of sets) {
+    const flat = flattenTermSet(set)
+    // このスコープが定義するノードと、位置が重なる前のスコープの用語を取り除く
+    for (const key of Object.keys(merged)) {
+      if (Object.keys(flat).some((k) => overlaps(k, key))) delete merged[key]
+    }
+    for (const [key, term] of Object.entries(flat)) {
+      merged[key] = { ...term, scope }
+    }
   }
   return merged
 }

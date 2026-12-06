@@ -2,9 +2,10 @@
 //
 // Markdown からは {{ $terms.product }} のように参照する。
 // ここの label を変えるだけで、このスコープを使う全ページの表記が一括で変わる。
-// どのページでどのスコープを使うかは ./index.ts の scopeRules で決める。
+// プロジェクトの _project/terms.ts なので、スコープ名はディレクトリ名（guide）になり、
+// /guide/ 配下のページで global スコープの後に統合される（_project/project.ts の scopes で変えられる）。
 
-import type { TermSet } from './types'
+import type { TermSet } from '../../.vitepress/terms/types'
 
 export default {
   product: {

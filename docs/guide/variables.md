@@ -1,3 +1,7 @@
+---
+menu: { group: 運用サンプル集, order: 2 }
+---
+
 # 変数で用語を統一する
 
 サービス名や業務用語を Markdown に直接書かず、**用語辞書のキーで参照**します。
@@ -23,9 +27,9 @@
 
 ## 用語辞書
 
-用語は `docs/.vitepress/terms/` にスコープごとのファイルで定義します。全ページで使う用語は `global.ts` に、このガイド（`/guide/` 配下）だけで使う用語は `guide.ts` に書きます。
+用語はスコープごとのファイルで定義します。全ページで使う用語は `docs/.vitepress/terms/global.ts` に、このガイド（`/guide/` 配下）だけで使う用語はプロジェクトの `docs/guide/_project/terms.ts` に書きます。
 
-```ts [.vitepress/terms/guide.ts]
+```ts [guide/_project/terms.ts]
 export default {
   product: {
     label: 'ハコブネ',           // 正式な表記
@@ -43,7 +47,7 @@ export default {
 } satisfies TermSet
 ```
 
-特定のディレクトリ配下だけで使う用語や、そこでだけ表記を変えたい用語は、別のスコープ（`terms/<スコープ名>.ts`）に分けて、パスごとに統合して使えます。詳しくは[用語集のスコープの説明](./glossary#スコープで辞書を分ける)を参照してください。
+特定のディレクトリ配下だけで使う用語や、そこでだけ表記を変えたい用語は、別のスコープ（各プロジェクトの `_project/terms.ts` など）に分けて、パスごとに統合して使えます。詳しくは[用語集のスコープの説明](./glossary#スコープで辞書を分ける)を参照してください。
 
 `label` だけでなく読みや説明、「使わない表記」も一緒に持たせておくと、同じデータから[用語集](./glossary)を自動生成できます。
 
@@ -52,7 +56,7 @@ export default {
 関連する用語は、グループ（`label` を持たないオブジェクト）でまとめて階層にできます。
 参照するときはドットでたどります。階層のない用語（`$terms.member`）と、同じ辞書の中で混在させてかまいません。
 
-```ts [.vitepress/terms/guide.ts]
+```ts [guide/_project/terms.ts]
 export default {
   member: { label: '会員', ... },       // → $terms.member
   plan: {                                // グループ（label を持たない）

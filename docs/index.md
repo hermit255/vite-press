@@ -5,13 +5,6 @@ hero:
   name: VitePress Docs
   text: ドキュメントサイト
   tagline: Markdown で書いて、docker compose だけで動かす
-  actions:
-    - theme: brand
-      text: はじめに
-      link: /guide/getting-started
-    - theme: alt
-      text: 運用サンプル集
-      link: /guide/sample
 
 features:
   - title: ホストを汚さない
@@ -21,3 +14,6 @@ features:
   - title: 自動デプロイ
     details: main に push すると GitHub Pages に公開されます。
 ---
+
+<!-- 一覧は docs/*/_project/project.ts から自動で作られる。プロジェクトを足してもこのページは編集しなくてよい -->
+<ProjectList />

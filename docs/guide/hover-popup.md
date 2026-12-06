@@ -1,3 +1,7 @@
+---
+menu: { group: 運用サンプル集, order: 4 }
+---
+
 # 用語の説明とリンクプレビュー
 
 本文にマウスを乗せると、ポップアップで補足を表示します。キーボードでフォーカスしたときや、スマートフォンでタップしたときも表示されます。`Esc` キーで閉じます。
@@ -14,9 +18,9 @@
 
 ### 用語を追加する
 
-使いたいスコープのファイル（全ページなら `terms/global.ts`、このガイドだけなら `terms/guide.ts`）に 1 件追加します。`label` が本文から検出する表記、`description` がポップアップに出る説明です。
+使いたいスコープのファイル（全ページなら `terms/global.ts`、このガイドだけなら `guide/_project/terms.ts`）に 1 件追加します。`label` が本文から検出する表記、`description` がポップアップに出る説明です。
 
-```ts [.vitepress/terms/guide.ts]
+```ts [guide/_project/terms.ts]
 export default {
   invoice: {
     label: '請求書',
@@ -34,8 +38,8 @@ export default {
 
 サイト内のリンクにマウスを乗せると、リンク先のタイトルと冒頭文が表示されます。
 
-- ページへのリンク：[はじめに](./getting-started.md)
-- 見出しへのリンク：[Markdown の例 › カスタムコンテナ](./markdown-examples.md#カスタムコンテナ)
+- ページへのリンク：[はじめに](./index.md)
+- 見出しへのリンク：[記法の拡張 › 注意書き](./markdown-extensions.md#注意書き)
 - 同じページ内の見出し：[用語を追加する](#用語を追加する)
 
 外部サイトへのリンク（例：[VitePress](https://vitepress.dev/)）にはプレビューは出ません。

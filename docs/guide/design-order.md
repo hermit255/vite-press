@@ -1,4 +1,5 @@
 ---
+menu: { group: 実例：ドキュメント一式, order: 2 }
 docId: DES-012
 status: review
 approver: 未定

@@ -1,3 +1,7 @@
+---
+menu: { group: 運用サンプル集, order: 1, text: 概要 }
+---
+
 # 運用サンプル集
 
 VitePress は「Markdown を HTML にする」だけでなく、**ビルド時に Markdown を組み立てる仕組み**を持っています。

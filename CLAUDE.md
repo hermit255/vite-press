@@ -30,12 +30,19 @@
 
 | 用語 | キー | 意味 |
 | --- | --- | --- |
-| プロジェクト | `projects` | 画面左のサイドバー、すなわち `docs/.vitepress/config.mts` の `themeConfig.sidebar` のキー（`/guide/` など）に属するドキュメント群 |
+| プロジェクト | `projects` | `docs/` 直下の、`_project/` を持つディレクトリ（`docs/guide/` など）に属するドキュメント群。ナビの項目と画面左のサイドバーはプロジェクトごとに作られる |
 | ドキュメント | `docs` | 1 つのページ、またはその元になる md ファイル |
 | 用語 | `terms` | `docs/.vitepress/terms/` 配下で定義されたデータ、またはそれを描画した表（用語集） |
 
 - 定義元は `docs/.vitepress/terms/vitaPress.ts`。`README.md` の「用語」にも同じ表がある。
 - どれかの意味を変えたり用語を足したりしたときは、`vitaPress.ts`・`README.md`・この節の 3 か所をそろえる。
+
+## プロジェクトの規約
+
+- プロジェクト固有の設定（名前・ナビ・サイドバーのグループ順・用語）は `docs/<プロジェクト>/_project/` に閉じ込める。プロジェクトの追加や変更のために `docs/.vitepress/config.mts`・`docs/.vitepress/terms/`・`docs/index.md` を編集しない。
+- サイドバーは手で書かない。ページの frontmatter の `menu: { group, order, text }` から自動で作られる。
+- `docs/.vitepress/` に置くのは、サイト全体（グローバル）の設定と仕組みだけ。
+- 詳しい手順は `README.md` の「プロジェクトを追加する」を参照。
 
 ## compose の規約
 

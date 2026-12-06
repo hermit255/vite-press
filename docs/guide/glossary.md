@@ -1,3 +1,7 @@
+---
+menu: { group: 運用サンプル集, order: 3, text: 用語集（自動生成） }
+---
+
 <script setup lang="ts">
 import { useData } from 'vitepress'
 import {
@@ -99,7 +103,7 @@ const groups = scopes.map((scope) => ({
 | `antonyms` | 対義語：意味が対になる語 | 出荷 ↔ 入荷 |
 | `avoid` | 使わない表記：表記ゆれとして避ける語（打ち消し線で表示） | 会員 → ~~ユーザー~~、~~顧客~~ |
 
-```ts [.vitepress/terms/guide.ts]
+```ts [guide/_project/terms.ts]
 order: {
   label: '注文',
   ...
@@ -115,32 +119,25 @@ order: {
 
 ## スコープで辞書を分ける
 
-用語はスコープごとにファイルを分けて定義し、ページのパスに応じて統合して使います。
+用語はスコープごとにファイルを分けて定義し、ページのパスに応じて統合して使います。スコープには 2 種類あります。
 
 ```
-docs/.vitepress/terms/
-├── index.ts    # スコープの登録と、パスごとの使い分け（scopeRules）
-├── types.ts    # Term の型
-├── global.ts   # global スコープ：全ページで使う用語
-└── guide.ts    # guide スコープ：/guide/ 配下だけで使う用語（この用語集の中身）
+docs/
+├── .vitepress/terms/       # グローバルのスコープ
+│   ├── index.ts            # 統合の仕組みと、グローバルのスコープの登録（globalTermSets）
+│   ├── types.ts            # Term の型
+│   └── global.ts           # global スコープ：全ページで使う用語
+└── guide/_project/
+    └── terms.ts            # guide スコープ：/guide/ 配下だけで使う用語（この用語集の中身）
 ```
 
-どのページでどのスコープを使うかは `index.ts` の `scopeRules` で決めます。
+- **プロジェクトのスコープ**は、各プロジェクトの `_project/terms.ts` です。スコープ名はディレクトリ名で、登録は要りません（起動時に走査されます）。
+- プロジェクトのページでは、既定で `global` → プロジェクトのスコープ の順に統合されます（`/guide/` 配下なら `['global', 'guide']`）。
+- 変えたいときは `_project/project.ts` に `scopes` を書きます。たとえば `scopes: ['global', 'vitaPress', 'guide']` とすれば、グローバルの `vitaPress` スコープも使えます。
+- プロジェクトに属さないページ（トップページなど）は `global` だけを使います。
 
-```ts
-/** どのルールにも当てはまらないページで使うスコープ */
-export const defaultScopes: ScopeName[] = ['global']
-
-/** パスごとのスコープ設定。複数当てはまるときは path が最も長いルールを使う */
-export const scopeRules: ScopeRule[] = [
-  // /guide/ 配下では global と guide の用語を使う
-  { path: 'guide/', scopes: ['global', 'guide'] }
-]
-```
-
-- `scopes` は**後に書いたものほど優先**します。同じキーがあれば後のスコープで上書きされます（例：`global.ts` と `guide.ts` の両方に `product` があれば、`/guide/` 配下では `guide.ts` の表記になる）。
-- スコープの設定は、<code v-pre>{{ $terms.xxx }}</code> の置換・本文の用語の自動検出（ホバーの説明）・用語集のすべてに同じように効きます。
-- 新しいスコープを足すときは、`terms/<スコープ名>.ts` を作って `index.ts` の `termSets` に登録し、`scopeRules` にルールを足します。
+`scopes` は**後に書いたものほど優先**します。同じキーがあれば後のスコープで上書きされます（例：`global.ts` と `guide/_project/terms.ts` の両方に `product` があれば、`/guide/` 配下では `guide` スコープの表記になる）。
+スコープの設定は、<code v-pre>{{ $terms.xxx }}</code> の置換・本文の用語の自動検出（ホバーの説明）・用語集のすべてに同じように効きます。
 
 ## 仕組み
 

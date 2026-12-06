@@ -1,3 +1,7 @@
+---
+menu: { group: 運用サンプル集, order: 7 }
+---
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { data as errorCodes } from './error-codes.data'

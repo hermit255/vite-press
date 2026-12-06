@@ -1,18 +1,33 @@
-import { defineConfig } from 'vitepress'
-import { labelsFor, termsFor } from './terms'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { defineConfigWithTheme } from 'vitepress'
+import { labelsFor, registerTerms, termsFor } from './terms'
+import { loadProjects, projectsWatcher, type ThemeConfig } from './projects'
 import { termsPlugin } from './plugins/terms'
 import { termTooltipPlugin } from './plugins/termTooltip'
 
+// サイト全体（グローバル）の設定。
+// プロジェクトごとの設定（ナビ・サイドバー・用語）は docs/<プロジェクト>/_project/ に置き、
+// ここでは起動時に走査した結果を組み込むだけにする（./projects/index.ts）。
+const configFile = fileURLToPath(import.meta.url)
+const srcDir = path.resolve(path.dirname(configFile), '..')
+const projects = await loadProjects(srcDir)
+registerTerms(projects.terms)
+
 // GitHub Pages（プロジェクトページ）では /<リポジトリ名>/ 配下に公開されるため、
 // CI から VITEPRESS_BASE で base を渡す。ローカルでは '/'。
-export default defineConfig({
+export default defineConfigWithTheme<ThemeConfig>({
   base: process.env.VITEPRESS_BASE || '/',
   lang: 'ja',
   title: 'VitePress Docs',
   description: 'VitePress で作るドキュメントサイト',
   lastUpdated: true,
-  // _parts/ 配下は include / コード取り込み専用の部品なので、ページとして公開しない
-  srcExclude: ['**/_parts/**'],
+  // _parts/ 配下は include / コード取り込み専用の部品、_project/ 配下はプロジェクトの設定なので、ページとして公開しない
+  srcExclude: ['**/_parts/**', '**/_project/**'],
+  vite: {
+    // プロジェクトの追加・設定の変更・サイドバーに関わる frontmatter の変更で dev サーバーを再起動する
+    plugins: [projectsWatcher(srcDir, configFile, projects)]
+  },
   markdown: {
     config(md) {
       // {{ $terms.xxx }} を用語の正式表記に置き換える（辞書はページのパスで決まるスコープから作る）
@@ -23,42 +38,12 @@ export default defineConfig({
     }
   },
   themeConfig: {
-    nav: [
-      { text: 'ホーム', link: '/' },
-      { text: 'ガイド', link: '/guide/getting-started' },
-    ],
-    sidebar: {
-      '/guide/': [
-        {
-          text: 'ガイド',
-          items: [
-            { text: 'はじめに', link: '/guide/getting-started' },
-          ]
-        },
-        {
-          text: '運用サンプル集',
-          items: [
-            { text: '概要', link: '/guide/sample' },
-            { text: '変数で用語を統一する', link: '/guide/variables' },
-            { text: '用語集（自動生成）', link: '/guide/glossary' },
-            { text: '用語の説明とリンクプレビュー', link: '/guide/hover-popup' },
-            { text: 'include で表を共有する', link: '/guide/include' },
-            { text: 'ソースコードを取り込む', link: '/guide/code-import' },
-            { text: 'データから表を生成する', link: '/guide/data-loader' },
-            { text: '文書情報を frontmatter で管理する', link: '/guide/frontmatter' },
-            { text: '記法の拡張', link: '/guide/markdown-extensions' },
-          ]
-        },
-        {
-          text: '実例：ドキュメント一式',
-          items: [
-            { text: 'DB 定義書', link: '/guide/db' },
-            { text: '設計書：注文機能', link: '/guide/design-order' },
-            { text: 'ADR 一覧', link: '/guide/adr/' }
-          ]
-        }
-      ]
-    },
+    // ナビ・サイドバーは各プロジェクトの _project/project.ts とページの frontmatter（menu）から作る
+    nav: projects.nav,
+    sidebar: projects.sidebar,
+    // トップページの一覧（<ProjectList />）と、ブラウザ側の用語辞書に使う
+    projects: projects.projects,
+    terms: projects.terms,
     outline: { level: [2, 3], label: '目次' },
     search: { provider: 'local' },
     socialLinks: [
