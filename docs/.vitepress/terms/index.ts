@@ -15,13 +15,15 @@
 import type { LabelTree, RelationKey, ScopedTerm, Term, TermRef, TermSet } from './types'
 import global from './global'
 import guide from './guide'
+import vitaPress from './vitaPress'
 
 export type { Term, ScopedTerm, TermSet, LabelTree, TermRef, RelationKey } from './types'
 
 /** スコープ名 → 用語辞書 */
 export const termSets = {
   global,
-  guide
+  vitaPress,
+  guide,
 } satisfies Record<string, TermSet>
 
 export type ScopeName = keyof typeof termSets

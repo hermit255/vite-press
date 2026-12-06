@@ -9,21 +9,4 @@
 import type { TermSet } from './types'
 
 export default {
-  vitaPress: {
-    projects: {
-      label: 'プロジェクト',
-      reading: 'ぷろじぇくと',
-      description: '当サービスでは画面左のサイドバー、すなわち config.mts の themeConfig.sidebar のキーに属するドキュメント群を指す',
-    },
-    docs: {
-      label: 'ドキュメント',
-      reading: 'どきゅめんと',
-      description: '当サービスではページないし mdファイル を指す',
-    },
-    terms: {
-      label: '用語',
-      reading: 'ようご',
-      description: '当サービスでは terms/ 配下で定義されたデータまたはそれを描画した表を指す',
-    },
-  }
-} satisfies TermSet
+  vitaPress: {} satisfies TermSet
