@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
-import { t } from './terms'
+import { t, terms } from './terms'
 import { termsPlugin } from './plugins/terms'
+import { termTooltipPlugin } from './plugins/termTooltip'
 
 // GitHub Pages（プロジェクトページ）では /<リポジトリ名>/ 配下に公開されるため、
 // CI から VITEPRESS_BASE で base を渡す。ローカルでは '/'。
@@ -14,7 +15,11 @@ export default defineConfig({
   srcExclude: ['**/_parts/**'],
   markdown: {
     config(md) {
+      // {{ $t.xxx }} を用語の正式表記に置き換える
       termsPlugin(md, t)
+      // 本文中の用語を自動検出して、ホバーで説明を出せるようにする
+      // （置換後の表記も対象にするため、termTooltip 側で最後に実行されるよう登録している）
+      md.use(termTooltipPlugin, terms)
     }
   },
   themeConfig: {
@@ -29,7 +34,8 @@ export default defineConfig({
           text: 'ガイド',
           items: [
             { text: 'はじめに', link: '/guide/getting-started' },
-            { text: 'Markdown の例', link: '/guide/markdown-examples' }
+            { text: 'Markdown の例', link: '/guide/markdown-examples' },
+            { text: '用語の説明とリンクプレビュー', link: '/guide/hover-popup' }
           ]
         },
         {
