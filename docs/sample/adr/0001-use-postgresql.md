@@ -1,5 +1,5 @@
 ---
-menu: { group: サンプルプロダクト1：TaskBoard, order: 8, text: ADR-0001 DB に PostgreSQL を採用 }
+menu: { group: 案件1：TaskBoard, order: 8, text: ADR-0001 DB に PostgreSQL を採用 }
 ---
 
 # ADR-0001 DB に PostgreSQL を採用する

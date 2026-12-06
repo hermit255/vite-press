@@ -1,5 +1,5 @@
 ---
-menu: { group: サンプルプロダクト1：TaskBoard, order: 7, text: CR-001 タスクのタグ付け }
+menu: { group: 案件1：TaskBoard, order: 7, text: CR-001 タスクのタグ付け }
 ---
 
 # CR-001 タスクにタグを付けて絞り込めるようにする

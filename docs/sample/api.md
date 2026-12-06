@@ -1,5 +1,5 @@
 ---
-menu: { group: サンプルプロダクト1：TaskBoard, order: 4, text: API 仕様書 }
+menu: { group: 案件1：TaskBoard, order: 4, text: API 仕様書 }
 ---
 
 # API 仕様書：TaskBoard

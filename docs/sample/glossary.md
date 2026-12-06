@@ -1,5 +1,5 @@
 ---
-menu: { group: サンプルプロダクト1：TaskBoard, order: 0, text: 用語集 }
+menu: { group: 案件1：TaskBoard, order: 0, text: 用語集 }
 ---
 
 <script setup lang="ts">

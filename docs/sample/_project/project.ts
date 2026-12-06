@@ -10,5 +10,5 @@ export default {
   description: '設計書テンプレートの記入例（架空のアプリ TaskBoard）',
   order: 3,
   // サイドバーのグループの並び順
-  groups: ['サンプルプロダクト1：TaskBoard']
+  groups: ['案件1：TaskBoard']
 } satisfies ProjectConfig

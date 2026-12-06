@@ -1,5 +1,5 @@
 ---
-menu: { group: サンプルプロダクト1：TaskBoard, order: 5, text: DB 設計書 }
+menu: { group: 案件1：TaskBoard, order: 5, text: DB 設計書 }
 ---
 
 # DB 設計書：TaskBoard
