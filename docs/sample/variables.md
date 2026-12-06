@@ -1,0 +1,125 @@
+# 変数で用語を統一する
+
+サービス名や業務用語を Markdown に直接書かず、**用語辞書のキーで参照**します。
+表記を変えたくなったら辞書の 1 行を直すだけで、サイト全体に反映されます。
+
+## 使い方
+
+本文中に `$t.キー` を二重の波かっこで囲んで書きます。
+
+```md
+{{ $t.product }} は、{{ $t.member }}からの{{ $t.order }}を受け付けて{{ $t.shipment }}までを管理します。
+```
+
+表示結果：
+
+> {{ $t.product }} は、{{ $t.member }}からの{{ $t.order }}を受け付けて{{ $t.shipment }}までを管理します。
+
+見出し・表・リンクのテキストの中でも使えます。
+
+### {{ $t.console }}の操作
+
+この見出しも変数で書いています。右の目次やローカル検索にも、置換後の「{{ $t.console }}」が入ります。
+
+## 用語辞書
+
+用語は `docs/.vitepress/terms.ts` にまとめて定義します。
+
+```ts
+export const terms = {
+  product: {
+    label: 'ハコブネ',           // 正式な表記
+    reading: 'はこぶね',         // 用語集の並び順に使う
+    description: '本ドキュメントで扱う配送管理サービスの名称。',
+    avoid: ['箱舟', 'HAKOBUNE']  // 使わない表記
+  },
+  member: {
+    label: '会員',
+    reading: 'かいいん',
+    description: 'サービスに登録済みの利用者。',
+    avoid: ['ユーザー', '顧客', 'お客様']
+  },
+  // ...
+}
+```
+
+`label` だけでなく読みや説明、「使わない表記」も一緒に持たせておくと、同じデータから[用語集](./glossary)を自動生成できます。
+
+## 仕組み
+
+2 段構えで置換しています。
+
+| 段階 | 場所 | 効く範囲 |
+|---|---|---|
+| ビルド時 | `.vitepress/plugins/terms.ts`（markdown-it プラグイン） | Markdown の本文・見出し・表。ページタイトル・目次・検索インデックスにも反映される |
+| 描画時 | `.vitepress/theme/index.ts`（`app.config.globalProperties.$t`） | HTML ブロックや Vue コンポーネントの中 |
+
+```ts [.vitepress/config.mts]
+import { t } from './terms'
+import { termsPlugin } from './plugins/terms'
+
+export default defineConfig({
+  markdown: {
+    config(md) {
+      termsPlugin(md, t) // [!code focus]
+    }
+  }
+})
+```
+
+::: details なぜ Vue の補間だけでは足りないのか
+VitePress の Markdown は Vue テンプレートとしてコンパイルされるので、`app.config.globalProperties.$t` を登録するだけでも本文には正しい表記が表示されます。
+
+ただし Vue の補間は**ブラウザで描画するとき**に評価されるため、ビルド時に作られる次のものには <code v-pre>{{ $t.product }}</code> という生の文字列が残ります。
+
+- 見出しのアンカー ID と、ページの `<title>`
+- ローカル検索のインデックス（「ハコブネ」で検索してもヒットしない）
+
+そこで markdown-it の段階で先に置換し、Markdown の外（HTML ブロックやコンポーネント）だけを Vue の補間に任せています。
+:::
+
+HTML ブロックの中では Vue の補間が効きます。
+
+```html
+<div class="custom-block info">
+  <p>お問い合わせは {{ $t.company }} サポート窓口まで。</p>
+</div>
+```
+
+<div class="custom-block info">
+  <p>お問い合わせは {{ $t.company }} サポート窓口まで。</p>
+</div>
+
+## ページ単位の変数
+
+そのページだけで使う値は frontmatter に書き、`$frontmatter` で参照できます。
+
+```md
+---
+apiVersion: v2
+---
+
+この API の現行バージョンは {{ $frontmatter.apiVersion }} です。
+```
+
+サイト全体の設定（`config.mts` の `title` など）を使いたいときは、`<script setup>` で `useData()` から取り出します。
+
+```md
+<script setup>
+import { useData } from 'vitepress'
+const { site } = useData()
+</script>
+
+このサイトの名前は {{ site.title }} です。
+```
+
+## 運用のポイント
+
+- **辞書にない用語を書かない**：未定義のキーを使うと、ビルドログに `[terms] 未定義の用語キー` という警告が出ます。
+- **「使わない表記」を grep で検出する**：辞書の `avoid` を使って、レビュー時に表記ゆれを機械的に見つけられます。
+  ```bash
+  grep -rn -e 'ユーザー' -e '顧客' -e 'オーダー' docs/ --include='*.md'
+  ```
+- **コードブロックは置換されない**：コードブロックの中はビルド時の置換も Vue の補間も効かないので、記法そのものをそのまま説明できます。
+  ただし**インラインコード**（バッククォート 1 つ）の中は Vue の補間が効いてしまいます。記法をそのまま見せたいときは、バッククォートの代わりに `<code v-pre>` タグで囲みます（例：<code v-pre>{{ $t.product }}</code>）。
+- **名称変更の影響範囲がわかる**：`grep -rn '\$t.product' docs/` で、その用語を使っている箇所を一覧できます。

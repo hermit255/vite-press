@@ -42,10 +42,18 @@ docker compose run --rm docs npm add -D <package>
 
 ```
 docs/
-├── .vitepress/config.mts   # サイト設定（ナビ・サイドバーなど）
+├── .vitepress/
+│   ├── config.mts          # サイト設定（ナビ・サイドバーなど）
+│   ├── terms.ts            # 用語辞書（{{ $t.xxx }} で参照する表記の定義元）
+│   ├── plugins/            # markdown-it プラグイン
+│   └── theme/              # カスタムテーマ（文書情報の表示など）
 ├── index.md                # トップページ
-└── guide/                  # ガイドページ
+├── guide/                  # ガイドページ
+└── sample/                 # 運用サンプル集（変数・include・データローダーなど）
+    └── _parts/             # include / コード取り込み用の部品（ページとしては公開しない）
 ```
+
+`docs/sample/` には、用語の変数化や `@include` による DB 定義の共有など、VitePress の機能を使ったドキュメント運用の例をまとめています。開発サーバーで http://localhost:5173/sample/ を開いてください。
 
 ## デプロイ（GitHub Pages）
 
