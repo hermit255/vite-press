@@ -52,11 +52,11 @@ const filtered = computed(() =>
 
 ## 仕組み
 
-### 1. 入力データ
+### 入力データ
 
 <<< ./_parts/error-codes.csv
 
-### 2. データローダー（`*.data.ts`）
+### データローダー（`*.data.ts`）
 
 ファイル名を `.data.ts`（または `.data.js`）で終わらせると、データローダーとして扱われます。`load()` の戻り値がビルド時に JSON 化され、ページに埋め込まれます。
 
@@ -64,7 +64,7 @@ const filtered = computed(() =>
 
 `watch` に指定したファイルが変わると、dev サーバーで自動的に再読み込みされます。
 
-### 3. ページから使う
+### ページから使う
 
 ```md
 <script setup lang="ts">
