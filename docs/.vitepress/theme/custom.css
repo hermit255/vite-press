@@ -1,0 +1,6 @@
+/* 用語集で「使わない表記」を打ち消し線で表示する */
+.term-avoid {
+  color: var(--vp-c-text-3);
+  text-decoration: line-through;
+  margin-right: 0.5em;
+}

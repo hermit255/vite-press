@@ -1,0 +1,15 @@
+/* 自動検出された用語（plugins/termTooltip.ts が付ける）。説明は HoverPopup で表示する */
+.vp-doc .term {
+  text-decoration: underline dotted var(--vp-c-text-3);
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.vp-doc .term:hover,
+.vp-doc .term:focus-visible {
+  text-decoration-color: var(--vp-c-brand-1);
+}
+.vp-doc .term:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
