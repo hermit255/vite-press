@@ -26,7 +26,6 @@ export default defineConfig({
     nav: [
       { text: 'ホーム', link: '/' },
       { text: 'ガイド', link: '/guide/getting-started' },
-      { text: '運用サンプル', link: '/guide/sample' }
     ],
     sidebar: {
       '/guide/': [
