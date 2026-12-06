@@ -13,12 +13,14 @@
 
 import type { ScopedTerm, TermSet } from './types'
 import global from './global'
+import guide from './guide'
 
 export type { Term, ScopedTerm, TermSet } from './types'
 
 /** スコープ名 → 用語辞書 */
 export const termSets = {
-  global
+  global,
+  guide
 } satisfies Record<string, TermSet>
 
 export type ScopeName = keyof typeof termSets
@@ -37,7 +39,9 @@ export const defaultScopes: ScopeName[] = ['global']
  * パスごとのスコープ設定。複数当てはまるときは path が最も長いルールを使う
  * 例：{ path: 'foo/', scopes: ['global', 'foo'] }
  */
-export const scopeRules: ScopeRule[] = []
+export const scopeRules: ScopeRule[] = [
+  { path: 'guide/', scopes: ['global', 'guide'] }
+]
 
 /** ページ（docs/ からの相対パス。例：'foo/bar.md'）で使うスコープ */
 export function scopesFor(relativePath = ''): ScopeName[] {

@@ -14,9 +14,9 @@
 
 ### 用語を追加する
 
-使いたいスコープのファイル（全ページなら `terms/global.ts`）に 1 件追加します。`label` が本文から検出する表記、`description` がポップアップに出る説明です。
+使いたいスコープのファイル（全ページなら `terms/global.ts`、このガイドだけなら `terms/guide.ts`）に 1 件追加します。`label` が本文から検出する表記、`description` がポップアップに出る説明です。
 
-```ts [.vitepress/terms/global.ts]
+```ts [.vitepress/terms/guide.ts]
 export default {
   invoice: {
     label: '請求書',

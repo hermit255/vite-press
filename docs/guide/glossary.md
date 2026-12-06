@@ -49,7 +49,7 @@ docs/.vitepress/terms/
 ├── index.ts    # スコープの登録と、パスごとの使い分け（scopeRules）
 ├── types.ts    # Term の型
 ├── global.ts   # global スコープ：全ページで使う用語
-└── foo.ts      # （例）foo スコープ：/foo/ 配下だけで使う用語
+└── guide.ts    # guide スコープ：/guide/ 配下だけで使う用語（この用語集の中身）
 ```
 
 どのページでどのスコープを使うかは `index.ts` の `scopeRules` で決めます。
@@ -60,12 +60,12 @@ export const defaultScopes: ScopeName[] = ['global']
 
 /** パスごとのスコープ設定。複数当てはまるときは path が最も長いルールを使う */
 export const scopeRules: ScopeRule[] = [
-  // 例：/foo/ 配下では global と foo の用語を使う
-  { path: 'foo/', scopes: ['global', 'foo'] }
+  // /guide/ 配下では global と guide の用語を使う
+  { path: 'guide/', scopes: ['global', 'guide'] }
 ]
 ```
 
-- `scopes` は**後に書いたものほど優先**します。同じキーがあれば後のスコープで上書きされます（例：`foo.ts` にも `product` を定義すれば、`/foo/` 配下ではそちらの表記になる）。
+- `scopes` は**後に書いたものほど優先**します。同じキーがあれば後のスコープで上書きされます（例：`global.ts` と `guide.ts` の両方に `product` があれば、`/guide/` 配下では `guide.ts` の表記になる）。
 - スコープの設定は、<code v-pre>{{ $terms.xxx }}</code> の置換・本文の用語の自動検出（ホバーの説明）・用語集のすべてに同じように効きます。
 - 新しいスコープを足すときは、`terms/<スコープ名>.ts` を作って `index.ts` の `termSets` に登録し、`scopeRules` にルールを足します。
 

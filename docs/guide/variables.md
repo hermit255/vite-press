@@ -23,9 +23,9 @@
 
 ## 用語辞書
 
-用語は `docs/.vitepress/terms/` にスコープごとのファイルで定義します。全ページで使う用語は `global.ts` に書きます。
+用語は `docs/.vitepress/terms/` にスコープごとのファイルで定義します。全ページで使う用語は `global.ts` に、このガイド（`/guide/` 配下）だけで使う用語は `guide.ts` に書きます。
 
-```ts [.vitepress/terms/global.ts]
+```ts [.vitepress/terms/guide.ts]
 export default {
   product: {
     label: 'ハコブネ',           // 正式な表記
