@@ -4,6 +4,7 @@ import type { Theme } from 'vitepress'
 import { t } from '../terms'
 import DocStatus from './components/DocStatus.vue'
 import './custom.css'
+import './numbering.css'
 
 export default {
   extends: DefaultTheme,

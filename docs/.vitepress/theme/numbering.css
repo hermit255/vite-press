@@ -1,0 +1,81 @@
+/*
+ * 表示時の自動ナンバリング（CSS カウンター）
+ * Markdown やサイドバー設定に番号を書かないので、項目の追加・並べ替えをしても番号は自動で振り直される。
+ */
+
+/* ---------- サイドバー：グループ > 項目 を「1.」「1-1」形式で表示 ---------- */
+.VPSidebar .nav {
+  counter-reset: sb-group;
+}
+.VPSidebar .group {
+  counter-increment: sb-group;
+  counter-reset: sb-item;
+}
+.VPSidebarItem.level-1 {
+  counter-increment: sb-item;
+}
+.VPSidebarItem.level-0 > .item .text::before {
+  content: counter(sb-group) ". ";
+}
+.VPSidebarItem.level-1 > .item .text::before {
+  content: counter(sb-group) "-" counter(sb-item) " ";
+}
+
+/* ---------- 本文：h2 > h3 > ... > h6 を「1」「1-2」「1-2-3」形式で表示 ---------- */
+.vp-doc {
+  counter-reset: h2;
+}
+.vp-doc h2 {
+  counter-increment: h2;
+  counter-reset: h3;
+}
+.vp-doc h3 {
+  counter-increment: h3;
+  counter-reset: h4;
+}
+.vp-doc h4 {
+  counter-increment: h4;
+  counter-reset: h5;
+}
+.vp-doc h5 {
+  counter-increment: h5;
+  counter-reset: h6;
+}
+.vp-doc h6 {
+  counter-increment: h6;
+}
+.vp-doc h2::before {
+  content: counter(h2) " ";
+}
+.vp-doc h3::before {
+  content: counter(h2) "-" counter(h3) " ";
+}
+.vp-doc h4::before {
+  content: counter(h2) "-" counter(h3) "-" counter(h4) " ";
+}
+.vp-doc h5::before {
+  content: counter(h2) "-" counter(h3) "-" counter(h4) "-" counter(h5) " ";
+}
+.vp-doc h6::before {
+  content: counter(h2) "-" counter(h3) "-" counter(h4) "-" counter(h5) "-" counter(h6) " ";
+}
+
+/* ---------- 目次（右側アウトライン／モバイルの「目次」）：本文と同じ番号を表示 ---------- */
+.VPDocOutlineItem {
+  counter-reset: outline;
+}
+.VPDocOutlineItem > li {
+  counter-increment: outline;
+}
+.VPDocOutlineItem > li > .outline-link::before {
+  content: counters(outline, "-") " ";
+}
+
+/* 番号の見た目 */
+.VPSidebarItem .text::before,
+.vp-doc :is(h2, h3, h4, h5, h6)::before,
+.VPDocOutlineItem .outline-link::before {
+  color: var(--vp-c-text-2);
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.25em;
+}
