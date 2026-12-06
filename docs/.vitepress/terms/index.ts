@@ -83,9 +83,11 @@ export function flattenTermSet(set: TermSet, prefix = ''): Record<string, Term> 
 
 /**
  * 用語集の並び順。階層を読みより優先する。
- *   1. 所属するグループのパスを 1 段ずつ比べる（どのグループにも属さない用語が先、
- *      親グループの用語が子グループの用語より先、同じ階層のグループどうしはキーの順）
- *   2. 同じグループの中では読みの五十音順
+ *   1. 階層を持つ用語（グループに属する用語）を、階層を持たない用語より先にする。
+ *      グループの中でも同じで、子グループの用語をそのグループ直下の用語より先にする
+ *      （plan.sub.* → plan.* → グループに属さない用語）
+ *   2. 同じ階層のグループどうしはキーの順
+ *   3. 同じグループの中では読みの五十音順
  */
 export function compareTerms(
   a: { key: string; reading: string },
@@ -93,10 +95,12 @@ export function compareTerms(
 ): number {
   const ga = a.key.split('.').slice(0, -1)
   const gb = b.key.split('.').slice(0, -1)
-  for (let i = 0; i < Math.min(ga.length, gb.length); i++) {
+  for (let i = 0; i < Math.max(ga.length, gb.length); i++) {
+    // 一方だけがこの階層で終わる（直下の用語）なら、さらに階層を持つ側を先にする
+    if (i === ga.length) return 1
+    if (i === gb.length) return -1
     if (ga[i] !== gb[i]) return ga[i] < gb[i] ? -1 : 1
   }
-  if (ga.length !== gb.length) return ga.length - gb.length
   return a.reading.localeCompare(b.reading, 'ja')
 }
 
