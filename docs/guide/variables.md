@@ -47,6 +47,34 @@ export default {
 
 `label` だけでなく読みや説明、「使わない表記」も一緒に持たせておくと、同じデータから[用語集](./glossary)を自動生成できます。
 
+### 階層で用語をまとめる
+
+関連する用語は、グループ（`label` を持たないオブジェクト）でまとめて階層にできます。
+参照するときはドットでたどります。階層のない用語（`$terms.member`）と、同じ辞書の中で混在させてかまいません。
+
+```ts [.vitepress/terms/guide.ts]
+export default {
+  member: { label: '会員', ... },       // → $terms.member
+  plan: {                                // グループ（label を持たない）
+    standard: { label: '通常便', ... },  // → $terms.plan.standard
+    express: { label: '速達便', ... }    // → $terms.plan.express
+  }
+} satisfies TermSet
+```
+
+```md
+{{ $terms.member }}は、{{ $terms.plan.standard }}と{{ $terms.plan.express }}から配送プランを選べます。
+```
+
+表示結果：
+
+> {{ $terms.member }}は、{{ $terms.plan.standard }}と{{ $terms.plan.express }}から配送プランを選べます。
+
+- `label`（文字列）を持つオブジェクトが**用語**、持たないオブジェクトが**グループ**です。グループはさらに入れ子にできます。
+- グループそのもの（<code v-pre>{{ $terms.plan }}</code>）は表記を持たないので参照できません（未定義の用語キーとして警告が出ます）。
+- キーには英数字と `_` だけを使います（`.` は階層の区切りです）。
+- スコープの統合では、後のスコープが同じ位置のノードを丸ごと置き換えます。たとえば前のスコープの `plan` グループに対して、後のスコープで `plan.express` だけを定義すると、`plan.express` だけが差し替わり `plan.standard` は残ります。後のスコープで `plan` を用語として定義すると、`plan` グループ全体が置き換わります。
+
 ## 仕組み
 
 2 段構えで置換しています。
@@ -91,6 +119,18 @@ HTML ブロックの中では Vue の補間が効きます。
 
 <div class="custom-block info">
   <p>お問い合わせは {{ $terms.company }} サポート窓口まで。</p>
+</div>
+
+階層のある用語も、同じようにドットでたどれます。
+
+```html
+<div class="custom-block tip">
+  <p>お急ぎの場合は {{ $terms.plan.express }} をご利用ください。</p>
+</div>
+```
+
+<div class="custom-block tip">
+  <p>お急ぎの場合は {{ $terms.plan.express }} をご利用ください。</p>
 </div>
 
 ## ページ単位の変数

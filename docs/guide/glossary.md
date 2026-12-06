@@ -1,13 +1,27 @@
 <script setup lang="ts">
 import { useData } from 'vitepress'
-import { scopesFor, termsFor } from '../.vitepress/terms'
+import { compareTerms, flattenTermSet, scopesFor, termsFor, termSets, type TermSet } from '../.vitepress/terms'
 
-// このページのスコープの用語を、読みの五十音順に並べる
+// このページのスコープごとに、そのスコープで定義された用語を並べる。
+// 並び順は 階層（グループ）→ 読みの五十音順（compareTerms）
 const { page } = useData()
 const scopes = scopesFor(page.value.relativePath)
-const list = Object.entries(termsFor(page.value.relativePath))
-  .map(([key, term]) => ({ key, ...term }))
-  .sort((a, b) => a.reading.localeCompare(b.reading, 'ja'))
+const merged = termsFor(page.value.relativePath)
+// このページで key の位置を占めている用語のスコープ（グループごと置き換えられた場合は、置き換えた側）
+const winnerScope = (key: string) =>
+  merged[key]?.scope ??
+  Object.entries(merged).find(([k]) => k.startsWith(key + '.') || key.startsWith(k + '.'))?.[1].scope
+const groups = scopes.map((scope) => ({
+  scope,
+  terms: Object.entries(flattenTermSet(termSets[scope] as TermSet))
+    .map(([key, term]) => ({
+      key,
+      ...term,
+      // 後のスコープに同じキー（または重なるグループ）があると、このページではそちらが使われる
+      overriddenBy: merged[key]?.scope === scope ? undefined : winnerScope(key)
+    }))
+    .sort(compareTerms)
+}))
 </script>
 
 # 用語集
@@ -15,30 +29,35 @@ const list = Object.entries(termsFor(page.value.relativePath))
 このページの表は、[変数で用語を統一する](./variables)で使っている用語辞書 `docs/.vitepress/terms/` から**自動生成**しています。
 辞書に用語を足せば、このページにも自動で行が増えます。
 
-このページで使っているスコープ：<code v-for="s in scopes" :key="s" class="term-scope">{{ s }}</code>
+このページで使っているスコープ：<code v-for="s in scopes" :key="s" class="term-scope">{{ s }}</code>（後のスコープほど優先）
 
-<table>
-  <thead>
-    <tr>
-      <th>用語</th>
-      <th>読み</th>
-      <th>説明</th>
-      <th>使わない表記</th>
-      <th>キー</th>
-      <th>スコープ</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr v-for="term in list" :key="term.key">
-      <td><strong>{{ term.label }}</strong></td>
-      <td>{{ term.reading }}</td>
-      <td>{{ term.description }}</td>
-      <td><span v-for="a in term.avoid ?? []" :key="a" class="term-avoid">{{ a }}</span></td>
-      <td><code>$terms.{{ term.key }}</code></td>
-      <td>{{ term.scope }}</td>
-    </tr>
-  </tbody>
-</table>
+<template v-for="group in groups" :key="group.scope">
+  <h3 :id="`scope-${group.scope}`">スコープ：{{ group.scope }}</h3>
+  <p v-if="group.terms.length === 0" class="term-empty">このスコープに定義された用語はありません。</p>
+  <table v-else>
+    <thead>
+      <tr>
+        <th>用語</th>
+        <th>読み</th>
+        <th>説明</th>
+        <th>使わない表記</th>
+        <th>キー</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="term in group.terms" :key="term.key" :class="{ 'term-overridden': term.overriddenBy }">
+        <td><strong>{{ term.label }}</strong></td>
+        <td>{{ term.reading }}</td>
+        <td>
+          {{ term.description }}
+          <span v-if="term.overriddenBy" class="term-note">（このページでは {{ term.overriddenBy }} スコープの定義で上書き）</span>
+        </td>
+        <td><span v-for="a in term.avoid ?? []" :key="a" class="term-avoid">{{ a }}</span></td>
+        <td><code>$terms.{{ term.key }}</code></td>
+      </tr>
+    </tbody>
+  </table>
+</template>
 
 ## スコープで辞書を分ける
 
@@ -72,25 +91,39 @@ export const scopeRules: ScopeRule[] = [
 ## 仕組み
 
 Markdown の中に `<script setup>` を書くと、ビルド時に TypeScript のモジュールを読み込んで Vue のテンプレートで描画できます。
-`useData()` で表示中のページのパスを取り、そのページのスコープを統合した辞書を `termsFor()` で受け取ります。
+`useData()` で表示中のページのパスを取り、`scopesFor()` でそのページのスコープを、`termSets` で各スコープの用語を受け取って、スコープごとに表を作ります。
+統合後の辞書（`termsFor()`）と見比べれば、後のスコープに上書きされている用語もわかります。
+
+表の並び順は `compareTerms()` で決めていて、**階層を読みより優先**します。
+
+1. どのグループにも属さない用語（`$terms.member` など）が先、グループに属する用語が後
+2. グループどうしはキーの順。親グループの用語は子グループの用語より先（`plan.*` → `plan.sub.*`）
+3. 同じグループの中では読みの五十音順
 
 ```md
 <script setup lang="ts">
 import { useData } from 'vitepress'
-import { termsFor } from '../.vitepress/terms'
+import { compareTerms, flattenTermSet, scopesFor, termSets } from '../.vitepress/terms'
 
 const { page } = useData()
-const list = Object.entries(termsFor(page.value.relativePath))
-  .map(([key, term]) => ({ key, ...term }))
-  .sort((a, b) => a.reading.localeCompare(b.reading, 'ja'))
+const groups = scopesFor(page.value.relativePath).map((scope) => ({
+  scope,
+  // 階層のある用語は 'plan.express' のようなドット区切りのキーに平らにする
+  terms: Object.entries(flattenTermSet(termSets[scope]))
+    .map(([key, term]) => ({ key, ...term }))
+    .sort(compareTerms) // 階層 → 読みの五十音順
+}))
 </script>
 
-<table>
-  <tr v-for="term in list" :key="term.key">
-    <td>{{ term.label }}</td>
-    ...
-  </tr>
-</table>
+<template v-for="group in groups" :key="group.scope">
+  <h3>スコープ：{{ group.scope }}</h3>
+  <table>
+    <tr v-for="term in group.terms" :key="term.key">
+      <td>{{ term.label }}</td>
+      ...
+    </tr>
+  </table>
+</template>
 ```
 
 ## 運用のポイント

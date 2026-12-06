@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
-import { labelsFor } from '../terms'
+import { labelTreeFor } from '../terms'
 import DocStatus from './components/DocStatus.vue'
 import HoverPopup from './components/HoverPopup.vue'
 import './custom.css'
@@ -19,9 +19,10 @@ export default {
     }),
   enhanceApp({ app, router }) {
     // Vue テンプレート（HTML ブロックやコンポーネント内）からも $terms で用語を参照できるようにする。
-    // 中身は表示中のページのスコープで決まるので、ページを移動するたびに切り替わる
+    // 中身は表示中のページのスコープで決まるので、ページを移動するたびに切り替わる。
+    // 階層のある用語は $terms.product.bread のようにたどれる入れ子のオブジェクトにしている
     Object.defineProperty(app.config.globalProperties, '$terms', {
-      get: () => labelsFor(router.route.data.relativePath)
+      get: () => labelTreeFor(router.route.data.relativePath)
     })
   }
 } satisfies Theme

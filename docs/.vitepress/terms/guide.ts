@@ -42,5 +42,20 @@ export default {
     reading: 'かんりこんそーる',
     description: '社内のオペレーターが使う管理画面。',
     avoid: ['管理画面', 'バックオフィス', 'admin']
+  },
+  // 階層の例：関連する用語をグループにまとめる（{{ $terms.plan.express }} のように参照する）
+  plan: {
+    standard: {
+      label: '通常便',
+      reading: 'つうじょうびん',
+      description: '注文から 3 営業日以内に出荷する配送プラン。',
+      avoid: ['普通便', 'スタンダード']
+    },
+    express: {
+      label: '速達便',
+      reading: 'そくたつびん',
+      description: '当日 14 時までの注文を当日中に出荷する配送プラン。',
+      avoid: ['特急便', 'エクスプレス']
+    }
   }
 } satisfies TermSet

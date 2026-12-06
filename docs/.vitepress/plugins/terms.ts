@@ -1,6 +1,7 @@
 import type { MarkdownRenderer } from 'vitepress'
 
-const PATTERN = /\{\{\s*\$terms\.(\w+)\s*\}\}/g
+// {{ $terms.dog }} も、階層をたどる {{ $terms.product.bread }} も受け付ける
+const PATTERN = /\{\{\s*\$terms\.(\w+(?:\.\w+)*)\s*\}\}/g
 
 /**
  * Markdown 本文中の {{ $terms.xxx }} をビルド時に用語辞書の値へ置き換える。
@@ -17,7 +18,7 @@ const PATTERN = /\{\{\s*\$terms\.(\w+)\s*\}\}/g
  */
 export function termsPlugin(
   md: MarkdownRenderer,
-  /** ページ（docs/ からの相対パス）ごとの キー → 正式表記 の辞書を返す */
+  /** ページ（docs/ からの相対パス）ごとの ドット区切りのキー → 正式表記 の辞書を返す */
   dictFor: (relativePath?: string) => Record<string, string>
 ) {
   md.core.ruler.after('text_join', 'terms', (state) => {

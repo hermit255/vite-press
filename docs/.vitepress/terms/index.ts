@@ -4,6 +4,7 @@
 // ページのパスに応じて複数のスコープを統合して使う。
 //
 // - Markdown からは {{ $terms.product }} のように参照する
+// - 用語はグループで階層にまとめられる。{{ $terms.plan.express }} のようにドットでたどる
 // - 本文中の用語の自動検出（ホバーで説明）も、そのページのスコープの用語だけが対象になる
 // - 用語集ページ（/guide/glossary）もここから自動生成される
 //
@@ -11,11 +12,11 @@
 //   1. このディレクトリに <scope>.ts を作り、termSets に登録する
 //   2. scopeRules に「どのパス配下で、どのスコープを使うか」を足す
 
-import type { ScopedTerm, TermSet } from './types'
+import type { LabelTree, ScopedTerm, Term, TermSet } from './types'
 import global from './global'
 import guide from './guide'
 
-export type { Term, ScopedTerm, TermSet } from './types'
+export type { Term, ScopedTerm, TermSet, LabelTree } from './types'
 
 /** スコープ名 → 用語辞書 */
 export const termSets = {
@@ -55,16 +56,69 @@ export function scopesFor(relativePath = ''): ScopeName[] {
   return best?.scopes ?? defaultScopes
 }
 
+/** label を持つノードは用語、持たないノードはグループ */
+export function isTerm(node: Term | TermSet): node is Term {
+  return typeof node.label === 'string'
+}
+
+const KEY_PATTERN = /^\w+$/
+
+/**
+ * 階層のある辞書を「ドット区切りのキー → 用語」に平らにする。
+ *   { dog: {...}, product: { bread: {...} } } → { 'dog': ..., 'product.bread': ... }
+ */
+export function flattenTermSet(set: TermSet, prefix = ''): Record<string, Term> {
+  const flat: Record<string, Term> = {}
+  for (const [key, node] of Object.entries(set)) {
+    if (!KEY_PATTERN.test(key)) {
+      console.warn(`[terms] 用語キーに使えない文字が含まれています: ${prefix}${key}`)
+      continue
+    }
+    const path = prefix + key
+    if (isTerm(node)) flat[path] = node
+    else Object.assign(flat, flattenTermSet(node, path + '.'))
+  }
+  return flat
+}
+
+/**
+ * 用語集の並び順。階層を読みより優先する。
+ *   1. 所属するグループのパスを 1 段ずつ比べる（どのグループにも属さない用語が先、
+ *      親グループの用語が子グループの用語より先、同じ階層のグループどうしはキーの順）
+ *   2. 同じグループの中では読みの五十音順
+ */
+export function compareTerms(
+  a: { key: string; reading: string },
+  b: { key: string; reading: string }
+): number {
+  const ga = a.key.split('.').slice(0, -1)
+  const gb = b.key.split('.').slice(0, -1)
+  for (let i = 0; i < Math.min(ga.length, gb.length); i++) {
+    if (ga[i] !== gb[i]) return ga[i] < gb[i] ? -1 : 1
+  }
+  if (ga.length !== gb.length) return ga.length - gb.length
+  return a.reading.localeCompare(b.reading, 'ja')
+}
+
 const cache = new Map<string, Record<string, ScopedTerm>>()
 
-/** 指定したスコープを順に統合した辞書（後のスコープが同じキーを上書きする） */
+/**
+ * 指定したスコープを順に統合した辞書（キーはドット区切り）。
+ * 後のスコープが同じ位置のノードを上書きする。グループと用語がぶつかったときも、
+ * 後のスコープのノードで丸ごと置き換える（例：前のスコープの product グループを、後のスコープの product 用語が置き換える）。
+ */
 export function mergeScopes(scopes: readonly ScopeName[]): Record<string, ScopedTerm> {
   const cacheKey = scopes.join(',')
   let merged = cache.get(cacheKey)
   if (!merged) {
     merged = {}
     for (const scope of scopes) {
-      for (const [key, term] of Object.entries(termSets[scope] as TermSet)) {
+      const flat = flattenTermSet(termSets[scope] as TermSet)
+      // このスコープが定義するノードと、位置が重なる前のスコープの用語を取り除く
+      for (const key of Object.keys(merged)) {
+        if (Object.keys(flat).some((k) => overlaps(k, key))) delete merged[key]
+      }
+      for (const [key, term] of Object.entries(flat)) {
         merged[key] = { ...term, scope }
       }
     }
@@ -73,14 +127,20 @@ export function mergeScopes(scopes: readonly ScopeName[]): Record<string, Scoped
   return merged
 }
 
-/** ページで使う統合済みの用語辞書 */
+/** 一方が他方と同じか、祖先・子孫の関係にあるキーか */
+function overlaps(a: string, b: string) {
+  return a === b || a.startsWith(b + '.') || b.startsWith(a + '.')
+}
+
+/** ページで使う統合済みの用語辞書（キーはドット区切り） */
 export function termsFor(relativePath?: string): Record<string, ScopedTerm> {
   return mergeScopes(scopesFor(relativePath))
 }
 
 const labelCache = new WeakMap<object, Record<string, string>>()
+const labelTreeCache = new WeakMap<object, LabelTree>()
 
-/** キー → 正式表記 のフラットな辞書（$terms として公開する） */
+/** ドット区切りのキー → 正式表記 のフラットな辞書（ビルド時の置換で使う） */
 export function labelsOf(dict: Record<string, ScopedTerm>): Record<string, string> {
   let labels = labelCache.get(dict)
   if (!labels) {
@@ -90,7 +150,30 @@ export function labelsOf(dict: Record<string, ScopedTerm>): Record<string, strin
   return labels
 }
 
-/** ページで使う キー → 正式表記 の辞書 */
+/** キー → 正式表記 の入れ子の辞書（$terms.product.bread のように引けるもの） */
+export function labelTreeOf(dict: Record<string, ScopedTerm>): LabelTree {
+  let tree = labelTreeCache.get(dict)
+  if (!tree) {
+    tree = {}
+    for (const [key, term] of Object.entries(dict)) {
+      const path = key.split('.')
+      let node = tree
+      for (const segment of path.slice(0, -1)) {
+        node = (node[segment] ??= {}) as LabelTree
+      }
+      node[path[path.length - 1]] = term.label
+    }
+    labelTreeCache.set(dict, tree)
+  }
+  return tree
+}
+
+/** ページで使う ドット区切りのキー → 正式表記 の辞書 */
 export function labelsFor(relativePath?: string): Record<string, string> {
   return labelsOf(termsFor(relativePath))
+}
+
+/** ページで使う キー → 正式表記 の入れ子の辞書（$terms として公開する） */
+export function labelTreeFor(relativePath?: string): LabelTree {
+  return labelTreeOf(termsFor(relativePath))
 }

@@ -7,3 +7,12 @@
 .term-scope {
   margin-right: 0.5em;
 }
+/* 用語集で、後のスコープに上書きされている用語・空のスコープの表示 */
+.term-overridden {
+  color: var(--vp-c-text-3);
+}
+.term-note,
+.term-empty {
+  color: var(--vp-c-text-3);
+  font-size: 0.9em;
+}
