@@ -16,9 +16,13 @@ registerTerms(projects.terms)
 
 // GitHub Pages（プロジェクトページ）では /<リポジトリ名>/ 配下に公開されるため、
 // CI から VITEPRESS_BASE で base を渡す。ローカルでは '/'。
+const base = process.env.VITEPRESS_BASE || '/'
+
 export default defineConfigWithTheme<ThemeConfig>({
-  base: process.env.VITEPRESS_BASE || '/',
+  base,
   lang: 'ja',
+  // head のパスには base が自動で付かないので、自分で付ける（favicon は docs/public/ に置く）
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }]],
   title: 'VitePress Docs',
   description: 'VitePress で作るドキュメントサイト',
   lastUpdated: true,
